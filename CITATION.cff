@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "damterra: terrain-based screening of dams and reservoirs in R"
+type: software
+authors:
+  - family-names: Cordero
+    given-names: Elvin
+    orcid: "https://orcid.org/0009-0003-8025-283X"
+version: 0.7.0
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/el-cordero/damterra"
+url: "https://el-cordero.github.io/damterra/"
+keywords:
+  - hydrology
+  - reservoirs
+  - dams
+  - digital elevation model
+  - R

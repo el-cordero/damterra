@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dam_report() | damterra</title>
+<meta name="description" content="Write a site report. Function reference of the R package damterra.">
+<meta property="og:title" content="dam_report() | damterra"><meta property="og:description" content="Write a site report. Function reference of the R package damterra."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="../index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="../articles/damterra.html">Guide</a><a href="../reference/index.html" aria-current="page">Reference</a><a href="../articles/accuracy.html">Verification</a><a href="../user-guide.html">Application</a><a href="../news.html">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="wrap doc"><aside class="side"><details open><summary>Contents</summary><h2>Reservoir</h2><ul><li><a href="dam_model.html">dam_model()</a></li><li><a href="stage_storage.html">stage_storage()</a></li><li><a href="stage_for_volume.html">stage_for_volume()</a></li><li><a href="pool_depth.html">pool_depth()</a></li><li><a href="valley_profile.html">valley_profile()</a></li><li><a href="extend_dam.html">extend_dam()</a></li><li><a href="plot.dam_model.html">plot.dam_model()</a></li></ul><h2>Dam and quantities</h2><ul><li><a href="dam_design.html">dam_design()</a></li><li><a href="embankment.html">embankment()</a></li><li><a href="dam_footprint.html">dam_footprint()</a></li><li><a href="compare_depths.html">compare_depths()</a></li><li><a href="compare_dams.html">compare_dams()</a></li></ul><h2>Existing dams</h2><ul><li><a href="undam.html">undam()</a></li><li><a href="read_dam.html">read_dam()</a></li></ul><h2>Screening of sites</h2><ul><li><a href="find_dam_sites.html">find_dam_sites()</a></li><li><a href="site_model.html">site_model()</a></li><li><a href="impoundment_index.html">impoundment_index()</a></li><li><a href="plot.dam_sites.html">plot.dam_sites()</a></li></ul><h2>Drainage and runoff</h2><ul><li><a href="dam_catchment.html">dam_catchment()</a></li><li><a href="flow_network.html">flow_network()</a></li><li><a href="storm_runoff.html">storm_runoff()</a></li><li><a href="condition_dem.html">condition_dem()</a></li><li><a href="suggest_culverts.html">suggest_culverts()</a></li></ul><h2>Land, uncertainty and report</h2><ul><li><a href="flooded_land.html">flooded_land()</a></li><li><a href="dam_uncertainty.html">dam_uncertainty()</a></li><li><a href="plot.dam_uncertainty.html">plot.dam_uncertainty()</a></li><li><a href="dam_report.html" aria-current="page">dam_report()</a></li><li><a href="us_units.html">us_units()</a></li><li><a href="convert_units.html">convert_units()</a></li></ul><h2>Example and test data</h2><ul><li><a href="example_valley.html">example_valley()</a></li><li><a href="locasin_case.html">locasin_case()</a></li><li><a href="locasin_dams.html">locasin_dams()</a></li></ul><h2>Package and engines</h2><ul><li><a href="damterra-package.html">damterra</a></li><li><a href="whitebox_ready.html">whitebox_ready()</a></li></ul></details></aside><article class="text"><h1>dam_report()</h1><p class="lead">Write a site report</p>
+
+<p>Produces a formatted report on one dam as a single web page: key figures, site plan,
+storage requirements, sections, elevation-area-storage relation, dam
+quantities, assumptions and limitations. Sections on drainage, affected land,
+scenarios, alternative sites and uncertainty appear when their results are supplied. The page
+needs no other files, opens in any browser and prints to PDF on letter or A4 paper.
+</p>
+
+
+<h2 id="usage">Usage</h2><div class="code"><pre><code><a href="../reference/dam_report.html">dam_report</a>(
+  model,
+  file,
+  level_m = NULL,
+  volume = NULL,
+  unit = <span class=s>"m3"</span>,
+  labels = NULL,
+  design = <a href="../reference/dam_design.html">dam_design</a>(),
+  catchment = NULL,
+  land = NULL,
+  sites = NULL,
+  uncertainty = NULL,
+  scenarios = NULL,
+  title = <span class=s>"Proposed dam and reservoir"</span>,
+  project = NULL,
+  author = NULL,
+  terrain = NULL,
+  units = <span class=k>c</span>(<span class=s>"us"</span>, <span class=s>"metric"</span>),
+  volume_unit = NULL
+)</code></pre></div><h2 id="arguments">Arguments</h2><dl class="args"><dt>model</dt><dd>
+<p>A model from <code><a href="dam_model.html">dam_model()</a></code>.</p>
+</dd><dt>file</dt><dd>
+<p>Path of the page to write, ending in <code>.html</code>.</p>
+</dd><dt>level_m</dt><dd>
+<p>Water level to report. The default is the level for the last of
+<code>volume</code> that fits, or else the highest usable level.</p>
+</dd><dt>volume</dt><dd>
+<p>Optional required volumes.</p>
+</dd><dt>unit</dt><dd>
+<p>Unit of <code>volume</code>, see <code><a href="convert_units.html">convert_units()</a></code>.</p>
+</dd><dt>labels</dt><dd>
+<p>Optional names for the volumes, such as <code>"10-year storm"</code>.</p>
+</dd><dt>design</dt><dd>
+<p>Dam type and dimensions from <code><a href="dam_design.html">dam_design()</a></code>.</p>
+</dd><dt>catchment</dt><dd>
+<p>Optional result of <code><a href="dam_catchment.html">dam_catchment()</a></code>.</p>
+</dd><dt>land</dt><dd>
+<p>Optional result of <code><a href="flooded_land.html">flooded_land()</a></code> at the reported level.</p>
+</dd><dt>sites</dt><dd>
+<p>Optional result of <code><a href="find_dam_sites.html">find_dam_sites()</a></code>.</p>
+</dd><dt>uncertainty</dt><dd>
+<p>Optional result of <code><a href="dam_uncertainty.html">dam_uncertainty()</a></code>.</p>
+</dd><dt>scenarios</dt><dd>
+<p>Optional result of <code><a href="compare_dams.html">compare_dams()</a></code>, to set alternatives side by side.</p>
+</dd><dt>title</dt><dd>
+<p>Title of the report.</p>
+</dd><dt>project, author, terrain</dt><dd>
+<p>Optional text for the header and the basis section:
+project name, author, and source of the elevation data.</p>
+</dd><dt>units</dt><dd>
+<p><code>"us"</code> for feet, acres, acre-feet and cubic yards, or <code>"metric"</code>.</p>
+</dd><dt>volume_unit</dt><dd>
+<p>Unit for storage in the report. The default is <code>"acre-ft"</code> or <code>"m3"</code>.</p>
+</dd></dl><h2 id="value">Value</h2>
+
+<p>The path to the page, invisibly.
+</p>
+
+
+<h2 id="examples">Examples</h2><div class="code many"><button class="copy" type="button">Copy</button><pre><code>v &lt;- <a href="../reference/example_valley.html">example_valley</a>()
+m &lt;- <a href="../reference/dam_model.html">dam_model</a>(v$dem, v$dam, v$upstream)
+f &lt;- <span class=k>tempfile</span>(fileext = <span class=s>".html"</span>)
+<a href="../reference/dam_report.html">dam_report</a>(m, f, volume = <span class=k>c</span>(<span class=n>30</span>, <span class=n>65</span>), unit = <span class=s>"MG"</span>, labels = <span class=k>c</span>(<span class=s>"10-year"</span>, <span class=s>"100-year"</span>),
+           title = <span class=s>"Example valley"</span>)
+<span class=c># browseURL(f)</span></code></pre></div><div class="near"><a href="plot.dam_uncertainty.html">Previous: plot.dam_uncertainty()</a><a href="us_units.html">Next: us_units()</a></div></article></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="../index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="../articles/damterra.html">Guide</a></li><li><a href="../reference/index.html">Function reference</a></li><li><a href="../articles/accuracy.html">Verification</a></li><li><a href="../user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="../index.html#install">Installation</a></li><li><a href="../news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="../assets/search.js"></script><script src="../assets/site.js"></script>
+
+</body></html>

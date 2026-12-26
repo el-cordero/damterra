@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>find_dam_sites() | damterra</title>
+<meta name="description" content="Screen a landscape for dam sites. Function reference of the R package damterra.">
+<meta property="og:title" content="find_dam_sites() | damterra"><meta property="og:description" content="Screen a landscape for dam sites. Function reference of the R package damterra."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="../index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="../articles/damterra.html">Guide</a><a href="../reference/index.html" aria-current="page">Reference</a><a href="../articles/accuracy.html">Verification</a><a href="../user-guide.html">Application</a><a href="../news.html">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="wrap doc"><aside class="side"><details open><summary>Contents</summary><h2>Reservoir</h2><ul><li><a href="dam_model.html">dam_model()</a></li><li><a href="stage_storage.html">stage_storage()</a></li><li><a href="stage_for_volume.html">stage_for_volume()</a></li><li><a href="pool_depth.html">pool_depth()</a></li><li><a href="valley_profile.html">valley_profile()</a></li><li><a href="extend_dam.html">extend_dam()</a></li><li><a href="plot.dam_model.html">plot.dam_model()</a></li></ul><h2>Dam and quantities</h2><ul><li><a href="dam_design.html">dam_design()</a></li><li><a href="embankment.html">embankment()</a></li><li><a href="dam_footprint.html">dam_footprint()</a></li><li><a href="compare_depths.html">compare_depths()</a></li><li><a href="compare_dams.html">compare_dams()</a></li></ul><h2>Existing dams</h2><ul><li><a href="undam.html">undam()</a></li><li><a href="read_dam.html">read_dam()</a></li></ul><h2>Screening of sites</h2><ul><li><a href="find_dam_sites.html" aria-current="page">find_dam_sites()</a></li><li><a href="site_model.html">site_model()</a></li><li><a href="impoundment_index.html">impoundment_index()</a></li><li><a href="plot.dam_sites.html">plot.dam_sites()</a></li></ul><h2>Drainage and runoff</h2><ul><li><a href="dam_catchment.html">dam_catchment()</a></li><li><a href="flow_network.html">flow_network()</a></li><li><a href="storm_runoff.html">storm_runoff()</a></li><li><a href="condition_dem.html">condition_dem()</a></li><li><a href="suggest_culverts.html">suggest_culverts()</a></li></ul><h2>Land, uncertainty and report</h2><ul><li><a href="flooded_land.html">flooded_land()</a></li><li><a href="dam_uncertainty.html">dam_uncertainty()</a></li><li><a href="plot.dam_uncertainty.html">plot.dam_uncertainty()</a></li><li><a href="dam_report.html">dam_report()</a></li><li><a href="us_units.html">us_units()</a></li><li><a href="convert_units.html">convert_units()</a></li></ul><h2>Example and test data</h2><ul><li><a href="example_valley.html">example_valley()</a></li><li><a href="locasin_case.html">locasin_case()</a></li><li><a href="locasin_dams.html">locasin_dams()</a></li></ul><h2>Package and engines</h2><ul><li><a href="damterra-package.html">damterra</a></li><li><a href="whitebox_ready.html">whitebox_ready()</a></li></ul></details></aside><article class="text"><h1>find_dam_sites()</h1><p class="lead">Screen a landscape for dam sites</p>
+
+<p>Evaluates dam alignments along every stream and ranks the ones that meet the storage
+requirement and the constraints. For each alignment it solves for the water level,
+then reports dam length, embankment fill, flooded area, drainage area and the usual
+screening ratios.
+</p>
+
+
+<h2 id="usage">Usage</h2><div class="code"><pre><code><a href="../reference/find_dam_sites.html">find_dam_sites</a>(
+  dem,
+  volume = NULL,
+  unit = <span class=s>"m3"</span>,
+  runoff = NULL,
+  runoff_unit = <span class=s>"mm"</span>,
+  max_length,
+  max_depth_m = <span class=n>50</span>,
+  min_catchment_m2 = NULL,
+  max_catchment_m2 = <span class=n>Inf</span>,
+  spacing = NULL,
+  angles = <span class=k>seq</span>(-<span class=n>45</span>, <span class=n>45</span>, by = <span class=n>15</span>),
+  within = NULL,
+  avoid = NULL,
+  land = NULL,
+  land_field = NULL,
+  land_limits = NULL,
+  suited = NULL,
+  unsuited = NULL,
+  rank_by = <span class=s>"storage_ratio"</span>,
+  design = <a href="../reference/dam_design.html">dam_design</a>(),
+  n = <span class=n>10</span>,
+  separation = NULL,
+  overlap = <span class=n>TRUE</span>,
+  z_unit = <span class=s>"m"</span>,
+  culverts = NULL,
+  flow = NULL,
+  coarse_cells = <span class=n>3e+05</span>,
+  max_cells = <span class=n>2e+07</span>,
+  progress = NULL
+)</code></pre></div><h2 id="arguments">Arguments</h2><dl class="args"><dt>dem</dt><dd>
+<p>Elevation model: a one-layer terra::SpatRaster or file path, in
+a projected coordinate system, with elevations increasing upwards.</p>
+</dd><dt>volume</dt><dd>
+<p>Volume to hold at every site, or the smallest and largest acceptable
+volume.</p>
+</dd><dt>unit</dt><dd>
+<p>Unit of <code>volume</code>, see <code><a href="convert_units.html">convert_units()</a></code>.</p>
+</dd><dt>runoff</dt><dd>
+<p>Depth of runoff to hold from the whole drainage area of each
+site, instead of <code>volume</code>.</p>
+</dd><dt>runoff_unit</dt><dd>
+<p>Unit of <code>runoff</code>, such as <code>"mm"</code> or <code>"in"</code>.</p>
+</dd><dt>max_length</dt><dd>
+<p>Longest dam at the water level, in map units.</p>
+</dd><dt>max_depth_m</dt><dd>
+<p>Greatest water depth at the dam, in metres.</p>
+</dd><dt>min_catchment_m2, max_catchment_m2</dt><dd>
+<p>Range of drainage areas to search. The
+smallest defaults to 2% of the largest drainage area in <code>dem</code>.</p>
+</dd><dt>spacing</dt><dd>
+<p>Distance between crossings along a stream, in map units. The
+default is a tenth of <code>max_length</code>, but at least three cells.</p>
+</dd><dt>angles</dt><dd>
+<p>Directions to try, in degrees from square to the stream.</p>
+</dd><dt>within</dt><dd>
+<p>Optional polygons. Dams must cross the stream inside them.</p>
+</dd><dt>avoid</dt><dd>
+<p>Optional polygons that must stay dry.</p>
+</dd><dt>land</dt><dd>
+<p>Optional raster of classes, or polygon layer, such as land use.</p>
+</dd><dt>land_field</dt><dd>
+<p>Column of a polygon <code>land</code> layer that holds the classes.</p>
+</dd><dt>land_limits</dt><dd>
+<p>Named numbers: the largest area of a class that may be flooded, in
+square metres, for example <code>c(settlement = 0, road = 500)</code>.</p>
+</dd><dt>suited, unsuited</dt><dd>
+<p>Classes of <code>land</code> that favour or count against a site.</p>
+</dd><dt>rank_by</dt><dd>
+<p>What makes a site good. See the section on ranking.</p>
+</dd><dt>design</dt><dd>
+<p>Dam type and dimensions from <code><a href="dam_design.html">dam_design()</a></code>.</p>
+</dd><dt>n</dt><dd>
+<p>Number of sites to return.</p>
+</dd><dt>separation</dt><dd>
+<p>Smallest distance between returned sites, in map units. The
+default is half of <code>max_length</code>.</p>
+</dd><dt>overlap</dt><dd>
+<p>Whether reservoirs of returned sites may overlap. Use <code>FALSE</code> for a set
+that could all be built.</p>
+</dd><dt>z_unit</dt><dd>
+<p>Elevation unit of <code>dem</code>: <code>"m"</code>, <code>"ft"</code> (international) or
+<code>"us-ft"</code> (US survey). Horizontal units are read from the coordinate system.</p>
+</dd><dt>culverts</dt><dd>
+<p>Optional openings through embankments: a layer of lines, or a
+four-column matrix of x and y at one end and x and y at the other. Ends snap
+to the lowest of the nine nearest cells.</p>
+</dd><dt>flow</dt><dd>
+<p>Optional result of <code><a href="flow_network.html">flow_network()</a></code> for the same terrain.</p>
+</dd><dt>coarse_cells</dt><dd>
+<p>Grids larger than this are screened on a coarser copy.</p>
+</dd><dt>max_cells</dt><dd>
+<p>Largest accepted elevation model, in cells.</p>
+</dd><dt>progress</dt><dd>
+<p>Function called with a number from 0 to 1 as work proceeds.</p>
+</dd></dl><h2 id="details">Details</h2>
+
+<p>The search has two stages. Crossings are placed along streams at regular
+<code>spacing</code>, each is tried in several directions, and all are solved on a
+coarser copy of the terrain when <code>dem</code> is large. The best ones are then solved
+again on the full elevation model, and only those are returned.
+</p>
+<p>The storage requirement can be
+</p>
+
+<ul>
+<li><p> one <code>volume</code> that every site must hold,
+</p>
+</li>
+<li><p> a range, <code>volume = c(min, max)</code>. Each crossing is then solved at several depths and
+the one that ranks best is kept,
+</p>
+</li>
+<li><p> a depth of <code>runoff</code> over the land draining to each site. This is the fair comparison
+when sites have different drainage areas. Small side valleys then need only
+small dams, so raise <code>min_catchment_m2</code> if they should not count.
+</p>
+</li></ul>
+
+<p>Alignments are straight and at right angles to the stream, give or take the directions
+in <code>angles</code>. Fill is estimated from the ground along each alignment during screening
+and measured with <code><a href="embankment.html">embankment()</a></code> for the sites returned. Geology, access, ownership
+and permits are not considered. Treat the result as a shortlist for review.
+</p>
+
+
+<h2 id="value">Value</h2>
+
+<p>An object of class <code>dam_sites</code> with these elements:
+</p>
+
+<ul>
+<li> <p><code>table</code>: one row per site, best first. <code>catchment_m2</code> is the drainage area,
+<code>complete</code> tells whether it lies fully inside <code>dem</code>, <code>runoff_mm</code> is storage
+spread over it, and <code>nondominated</code> marks sites that no other listed site beats on
+depth, length and flooded area together.
+</p>
+</li>
+<li> <p><code>dams</code>: the same as lines, as a terra::SpatVector.
+</p>
+</li>
+<li> <p><code>upstream</code>: a point on the upstream side of each dam.
+</p>
+</li>
+<li> <p><code>crossings</code>: every crossing that was evaluated, with its <code>status</code>: <code>"selected"</code>,
+<code>"meets criteria"</code> or the reason it was turned down.
+</p>
+</li></ul>
+
+<p>Use <code><a href="site_model.html">site_model()</a></code> to open a site as a <code><a href="dam_model.html">dam_model()</a></code>.
+</p>
+
+
+<h2 id="ranking">Ranking</h2>
+
+<p><code>rank_by</code> can name one or more measures, which are then combined by average rank:
+<code>"storage_ratio"</code> (storage per unit of fill), <code>"fill_m3"</code>, <code>"storage_m3"</code>, <code>"depth_m"</code>,
+<code>"length_m"</code>, <code>"face_m2"</code> (upright area of the dam below the water level), <code>"area_m2"</code>
+(flooded area), <code>"mean_depth_m"</code>, and with a <code>land</code> layer <code>"suited_share"</code> and
+<code>"unsuited_share"</code>. More is better for storage, the storage ratio, mean depth and the
+suited share. Less is better for the rest.
+</p>
+<p>Named weights, such as <code>c(storage_ratio = 0.5, area_m2 = 0.3, unsuited_share = 0.2)</code>,
+give a weighted score instead. Each measure is scaled from 0 (worst of the crossings)
+to 1 (best) before weighting, as in LOCASIN (Teschemacher and others, 2020).
+</p>
+
+
+<h2 id="references">References</h2>
+
+<p>Teschemacher, S., Bittner, D. and Disse, M. (2020). Automated location detection of
+retention and detention basins for water management. <em>Water</em>, 12(5), 1491.
+<a href="https://doi.org/10.3390/w12051491">doi:10.3390/w12051491</a>
+</p>
+<p>Delaney, R.G., Blackburn, G.A., Whyatt, J.D. and Folkard, A.M. (2022). SiteFinder: A
+geospatial scoping tool to assist the siting of external water harvesting structures.
+<em>Agricultural Water Management</em>, 272, 107836. <a href="https://doi.org/10.1016/j.agwat.2022.107836">doi:10.1016/j.agwat.2022.107836</a>
+</p>
+
+
+<h2 id="examples">Examples</h2><div class="code many"><button class="copy" type="button">Copy</button><pre><code>v &lt;- <a href="../reference/example_valley.html">example_valley</a>()
+s &lt;- <a href="../reference/find_dam_sites.html">find_dam_sites</a>(v$dem, volume = <span class=n>150000</span>, max_length = <span class=n>300</span>, n = <span class=n>3</span>,
+                    spacing = <span class=n>100</span>, angles = <span class=k>c</span>(-<span class=n>20</span>, <span class=n>0</span>, <span class=n>20</span>))
+s</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_sites&gt; 3 sites selected from 34 crossings evaluated
+ rank storage_m3 depth_m length_m area_m2 fill_m3 storage_ratio nondominated
+    1     150000    10.3    185.0   42900   23638           5.9         TRUE
+    2     150000    10.4    140.0   40675   25513           5.4         TRUE
+    3     150000     9.7    222.5   43125   31954           4.2         TRUE</code></pre>
+
+
+
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>table</span>(s$crossings$status)</code></pre></div>
+
+
+
+<pre class="out"><code>
+              insufficient storage                     meets criteria 
+                                12                                 13 
+no closure within the length limit                           selected 
+                                 6                                  3</code></pre>
+
+
+
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="../reference/site_model.html">site_model</a>(s, <span class=n>1</span>)</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_model&gt;
+  Dam axis:                 192.5 m (631.6 ft)
+  Lowest ground at axis:    126.5 m (415.0 ft)
+  Maximum water surface:    137.8 m (452.2 ft), limited by lower dam end
+  Maximum depth at dam:     11.3 m (37.2 ft)
+  Reservoir area:           5.04 ha (12.47 acres)
+  Storage:                  200,341 m3 (162.4 acre-ft)</code></pre><div class="near"><a href="read_dam.html">Previous: read_dam()</a><a href="site_model.html">Next: site_model()</a></div></article></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="../index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="../articles/damterra.html">Guide</a></li><li><a href="../reference/index.html">Function reference</a></li><li><a href="../articles/accuracy.html">Verification</a></li><li><a href="../user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="../index.html#install">Installation</a></li><li><a href="../news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="../assets/search.js"></script><script src="../assets/site.js"></script>
+
+</body></html>

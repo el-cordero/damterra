@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-root="" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>damterra: dam and reservoir screening in R</title>
+<meta name="description" content="R package for terrain-based screening of dams and reservoirs. Delineates the reservoir behind a proposed dam, solves for the water level of a required storage, and measures the embankment.">
+<meta property="og:title" content="damterra: dam and reservoir screening in R"><meta property="og:description" content="R package for terrain-based screening of dams and reservoirs. Delineates the reservoir behind a proposed dam, solves for the water level of a required storage, and measures the embankment."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/home.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="articles/damterra.html">Guide</a><a href="reference/index.html">Reference</a><a href="articles/accuracy.html">Verification</a><a href="user-guide.html">Application</a><a href="news.html">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="stage" id="top">
+  <div class="view3d"><picture class="poster"><source media="(prefers-color-scheme: dark)" srcset="assets/scene-dark.webp"><img src="assets/scene-light.webp" alt="Terrain at Germantown Dam, Ohio, with the dam and the reservoir calculated by damterra" width="1600" height="860"></picture>
+  <canvas id="scene" tabindex="0" role="img" aria-label="Three-dimensional view of the terrain, dam and reservoir at Germantown Dam. Arrow keys turn the view, plus and minus change the distance."></canvas>
+  <div class="over" id="over">
+    <button class="handle" id="end1" type="button" aria-label="End A of the dam. Arrow keys move it by 10 meters." hidden><i>A</i></button>
+    <button class="handle mid" id="bend" type="button" aria-label="Bend of the dam. Arrow keys move it by 10 meters." hidden><i></i></button>
+    <button class="handle" id="end2" type="button" aria-label="End A prime of the dam. Arrow keys move it by 10 meters." hidden><i>A′</i></button>
+    <div class="gauge" id="gauge" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Water level" hidden><span class="name">Water level</span><svg aria-hidden="true"></svg><span class="now"></span></div>
+    <div class="view" hidden><button class="small-btn" id="north" type="button" aria-label="Turn the view to the first position" title="North. Select to reset the view."><svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-12 5 3 0 0-5 3Z" fill="var(--dam)"/><path d="M0 12 5 3 0 0-5 3Z" fill="currentColor" opacity=".35"/></svg></button><button class="small-btn" id="nearer" type="button" aria-label="Move closer">+</button><button class="small-btn" id="further" type="button" aria-label="Move away">−</button></div>
+    <div class="wait" id="wait" hidden>Loading the terrain</div>
+  </div></div>
+  <div class="wrap">
+    <div class="intro"><h1>Dam and reservoir screening from terrain data in R</h1>
+      <div><p>damterra delineates the reservoir behind a proposed dam on an elevation model, solves for the water level of a required storage, and measures the embankment on the ground surface.</p>
+      <a class="btn main" href="#install">Install damterra</a><a class="btn" href="articles/damterra.html">Read the guide</a></div></div>
+    <div class="sites" id="sites" hidden><div class="seg" role="group" aria-label="Site"><button type="button" data-site="0" aria-pressed="true">Germantown Dam</button><button type="button" data-site="1" aria-pressed="false">Alternative 1</button><button type="button" data-site="2" aria-pressed="false">Alternative 2</button></div><button class="small-btn" id="straight" type="button" hidden>Straighten</button></div>
+  </div>
+</div>
+
+<div class="results"><div class="wrap">
+  <dl id="numbers"><div><dt>Water level</dt><dd id="n-level">248.1<span>m</span></dd></div><div><dt>Depth at dam</dt><dd id="n-depth">23.0<span>m</span></dd></div><div class="big"><dt>Storage</dt><dd id="n-volume">133.8<span>million m³</span></dd></div><div><dt>Reservoir area</dt><dd id="n-area">1,466<span>ha</span></dd></div><div><dt>Dam height</dt><dd id="n-height"></dd></div><div><dt>Estimated fill</dt><dd id="n-fill"></dd></div><div><dt>Net storage per fill</dt><dd id="n-ratio"></dd></div>
+  <div class="units" role="group" aria-label="Units"><button type="button" data-units="m" aria-pressed="true">Metric</button><button type="button" data-units="us" aria-pressed="false">US</button></div></dl>
+  <p class="status" id="status" aria-live="polite">Water level at the spillway crest of the existing dam.</p>
+</div></div>
+
+<div class="wrap bench">
+  <div><h2>Cross section A–A′ and storage curve</h2><div class="plots"><svg id="cross" role="img" aria-label="Cross section of the valley along the dam axis with water level and crest"></svg><svg id="curve" role="img" aria-label="Storage against water level"></svg></div>
+    <p class="note small quiet">Terrain at Germantown Dam, Ohio, from lidar data of the U.S. Geological Survey (2021) on 10 m cells, with the existing dam removed by <a href="reference/undam.html"><code>undam()</code></a>. Elevations are above NAVD 88. The vertical scale of the view is exaggerated four times. The alternatives are results of the site search on terrain alone, shown at the storage of the existing dam at its spillway level.</p></div>
+  <div><h2>The same calculation in R</h2><div class="code many"><button class="copy" type="button">Copy</button><pre id="rcode"><code></code></pre></div>
+    <p class="note small quiet">The code follows the view. The page runs a JavaScript version of the calculation, which is checked against the package for 40 dams on this terrain and returns the same reservoirs.</p></div>
+</div>
+
+<section class="part"><div class="wrap method">
+  <div><h2>Delineation of the reservoir</h2>
+    <p>The dam is represented by the links that its axis cuts between neighboring cells. The elevation model itself is not modified, and the dam can have any direction and any number of bends.</p>
+    <p>Water spreads from the lowest cell at the upstream face. Every cell joins the reservoir at the lowest level at which water can reach it, so depressions that are not connected remain dry. The calculation ends at the level at which water would leave over the lower end of the dam, around it, or across the edge of the data. This level is reported as the highest usable level, together with its cause.</p>
+    <p>One pass over the terrain provides the complete relation of level, area and storage. The water level for a required storage is then solved exactly.</p>
+    <p><a href="reference/dam_model.html">Reference of <code>dam_model()</code></a></p></div>
+  <div class="demo"><svg id="cells" viewBox="0 0 728 392" role="img" aria-label="Grid of terrain cells with a dam. Cells fill with water as the level rises."></svg>
+    <div class="bar"><button class="btn" id="play" type="button">Fill</button><input type="range" id="stage" min="0" max="1000" value="620" aria-label="Water level in the example grid"><output id="stage-now"></output></div>
+    <p class="say quiet" id="say"></p></div>
+</div></section>
+
+<section class="part"><div class="wrap"><h2>Screening analysis of a site</h2><p>The example uses the synthetic valley that is included in the package. Code, output and figures below were produced when this page was built.</p>
+<div class="steps"><div class="step"><div><h3>Definition of the dam axis</h3><p>The dam is a line between two abutments, with any number of bends. The highest usable level and the feature that limits it are reported with the dam.</p></div><div><div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>library</span>(damterra)
+v &lt;- <a href="reference/example_valley.html">example_valley</a>()
+
+m &lt;- <a href="reference/dam_model.html">dam_model</a>(v$dem, v$dam, v$upstream)
+m</code></pre></div><pre class="out"><code>&lt;dam_model&gt;
+  Dam axis:                 330.0 m (1,082.7 ft)
+  Lowest ground at axis:    100.3 m (329.0 ft)
+  Maximum water surface:    116.9 m (383.6 ft), limited by lower dam end
+  Maximum depth at dam:     16.6 m (54.6 ft)
+  Reservoir area:           10.22 ha (25.27 acres)
+  Storage:                  569,883 m3 (462.0 acre-ft)</code></pre></div></div>
+<div class="step"><div><h3>Water level for a required storage</h3><p>Storage requirements are given in metric or US units, for example the runoff volumes of design storms. The solution uses the complete storage relation and requires no iteration over water levels.</p><div class="code many"><button class="copy" type="button">Copy</button><pre><code>need &lt;- <a href="reference/stage_for_volume.html">stage_for_volume</a>(m, <span class=k>c</span>(<span class=n>90</span>, <span class=n>200</span>, <span class=n>340</span>), unit = <span class=s>"acre-ft"</span>)
+need[<span class=k>c</span>(<span class=s>"volume"</span>, <span class=s>"status"</span>, <span class=s>"level_m"</span>, <span class=s>"depth_m"</span>, <span class=s>"area_m2"</span>)]
+
+<span class=k>plot</span>(m, need$level_m[<span class=n>2</span>])</code></pre></div><pre class="out"><code>  volume status  level_m   depth_m area_m2
+1     90     ok 109.7722  9.499638   32475
+2    200     ok 112.8511 12.578580   58425
+3    340     ok 115.3031 15.030541   83550</code></pre></div><div><figure class="shot"><img src="assets/figures/step-storage-1.png" loading="lazy" alt="Water level for a required storage, figure produced by the code" width="969" height="765"></figure></div></div>
+<div class="step"><div><h3>Dam type and estimated quantities</h3><p>Embankments, walls and sheet pile walls are measured on the ground surface. Faces can have benches and several slopes, and the volume that the upstream face displaces is deducted from the storage.</p><div class="code many"><button class="copy" type="button">Copy</button><pre><code>design &lt;- <a href="reference/dam_design.html">dam_design</a>(freeboard_m = <span class=n>1</span>, crest_width_m = <span class=n>3</span>,
+                     slope_up = <span class=n>3</span>, slope_down = <span class=n>2.5</span>)
+q &lt;- <a href="reference/embankment.html">embankment</a>(m, need$level_m[<span class=n>2</span>], design)
+q[<span class=k>c</span>(<span class=s>"height_m"</span>, <span class=s>"crest_length_m"</span>, <span class=s>"fill_m3"</span>, <span class=s>"net_storage_m3"</span>)]
+
+<span class=k>plot</span>(m, need$level_m[<span class=n>2</span>], type = <span class=s>"section"</span>, design = design)</code></pre></div><pre class="out"><code>  height_m crest_length_m  fill_m3 net_storage_m3
+1 13.55532        212.107 49673.86       221902.9</code></pre></div><div><figure class="shot"><img src="assets/figures/step-types-1.png" loading="lazy" alt="Dam type and estimated quantities, figure produced by the code" width="1190" height="612"></figure></div></div>
+<div class="step"><div><h3>Screening for alternative sites</h3><p>Alignments along the stream network are evaluated for a required storage and ranked by storage per unit of fill, by other criteria or by a weighted score. Every rejected crossing is recorded with the reason.</p><div class="code many"><button class="copy" type="button">Copy</button><pre><code>s &lt;- <a href="reference/find_dam_sites.html">find_dam_sites</a>(v$dem, volume = <span class=n>150</span>, unit = <span class=s>"acre-ft"</span>,
+                    max_length = <span class=n>350</span>, spacing = <span class=n>50</span>, n = <span class=n>5</span>,
+                    design = design, overlap = <span class=n>FALSE</span>)
+
+<span class=k>plot</span>(s, <span class=s>"crossings"</span>)</code></pre></div></div><div><figure class="shot"><img src="assets/figures/step-sites-1.png" loading="lazy" alt="Screening for alternative sites, figure produced by the code" width="1190" height="680"></figure></div></div>
+<div class="step"><div><h3>Uncertainty of the water depth</h3><p>A Monte Carlo simulation propagates the errors of terrain elevation, dam alignment and required volume, and reports the contribution of each source.</p><div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>set.seed</span>(<span class=n>1</span>)
+u &lt;- <a href="reference/dam_uncertainty.html">dam_uncertainty</a>(<a href="reference/site_model.html">site_model</a>(s, <span class=n>1</span>), <span class=n>150</span>, <span class=s>"acre-ft"</span>,
+                     terrain_sd_m = <span class=n>0.3</span>, volume_cv = <span class=n>0.15</span>,
+                     runs = <span class=n>40</span>)
+
+<span class=k>plot</span>(u)</code></pre></div></div><div><figure class="shot"><img src="assets/figures/step-uncertainty-1.png" loading="lazy" alt="Uncertainty of the water depth, figure produced by the code" width="1190" height="510"></figure></div></div>
+<div class="step"><div><h3>Analysis at an existing dam</h3><p>Recent elevation data show existing dams as ground. The dam is removed and the surface beneath it is reconstructed by one of several methods, so that the original site can be analyzed like a proposed one.</p><div class="code many"><button class="copy" type="button">Copy</button><pre><code>away &lt;- <span class=k>abs</span>(terra::<span class=k>init</span>(v$dem, <span class=s>"x"</span>) - v$dam[<span class=n>1</span>, <span class=n>1</span>])
+dam &lt;- <span class=n>114</span> - terra::<span class=k>clamp</span>(away - <span class=n>3</span>, lower = <span class=n>0</span>) / <span class=n>2.5</span>
+lidar &lt;- <span class=k>max</span>(v$dem, dam)
+
+<span class=k>plot</span>(<a href="reference/undam.html">compare_undam</a>(lidar, v$dam))</code></pre></div></div><div><figure class="shot"><img src="assets/figures/step-undam-1.png" loading="lazy" alt="Analysis at an existing dam, figure produced by the code" width="1190" height="561"></figure></div></div>
+<div class="step"><div><h3>Site report</h3><p>The report is a single page with key figures, site plan, cross sections, storage relation, quantities, assumptions and limitations. It opens in any browser and prints to PDF.</p></div><div><div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="reference/dam_report.html">dam_report</a>(m, <span class=s>"site-report.html"</span>, volume = <span class=k>c</span>(<span class=n>90</span>, <span class=n>200</span>, <span class=n>340</span>),
+           unit = <span class=s>"acre-ft"</span>, design = design, sites = s,
+           title = <span class=s>"Example valley"</span>)</code></pre></div></div></div></div>
+<p style="margin-top:44px"><a class="btn" href="articles/damterra.html">Complete guide with all steps</a></p></div></section>
+
+<section class="part app"><div class="wrap"><h2>Map application</h2>
+  <div class="row"><p>damterrastudio provides the calculations of damterra in a map application that runs on the user’s own computer. The dam is drawn and edited on the map, the water level is set on the cross section, and scenarios are compared at equal level or storage. Each analysis can be exported as an R script, GIS layers, tables and a site report. <a href="user-guide.html">User guide</a></p>
+  <div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>library</span>(damterrastudio)
+<span class=k>launch_studio</span>()
+
+<span class=c># With another elevation model</span>
+<span class=k>launch_studio</span>(<span class=s>"terrain.tif"</span>, z_unit = <span class=s>"ft"</span>)</code></pre></div></div>
+  <figure><img src="assets/damterrastudio.webp" width="2000" height="1194" loading="lazy" alt="The application damterrastudio with three dam scenarios on a terrain map, the cross section and the storage curve"></figure></div></section>
+
+<section class="part proof" id="verification"><div class="wrap"><h2>Verification</h2><p>Calculated values are compared with exact solutions, with published results of an independent program, and with the published storage of an existing reservoir. The data and scripts are part of the repository.</p>
+  <div class="three">
+    <div><h3>Storage in V-shaped valleys with a known solution</h3><div class="key">−0.01%</div><p>Mean error on fine grids (cells of 1% of the equivalent reservoir length), with a standard deviation of 0.12%. The spread grows with cell size.</p><svg id="exact" role="img" aria-label="Storage error against relative cell size"></svg></div>
+    <div><h3>Net storage of 106 dams published with LOCASIN</h3><div class="key">1.1%</div><p>Largest difference in net storage behind an embankment on 5 m terrain. Median difference −0.08%.</p><svg id="locasin" role="img" aria-label="Difference in net storage between damterra and LOCASIN for each of 106 dams"></svg></div>
+    <div><h3>Published storage of the Germantown reservoir, 1929 to 2005</h3><div class="key">−4.3% to +2.2%</div><p>Range of differences for seven recorded floods and the spillway level, on 5 m cells after removal of the dam from the terrain.</p><svg id="germantown" role="img" aria-label="Difference from published storage at eight water levels"></svg></div>
+  </div>
+  <p class="more">Methods, tables and limitations are given in the <a href="articles/accuracy.html">verification report</a>. Reference results of LOCASIN: Teschemacher et al. (2020), <a href="https://doi.org/10.3390/w12051491">doi:10.3390/w12051491</a>.</p></div></section>
+
+<section class="part" id="install"><div class="wrap two">
+  <div><h2>Installation</h2><p>Both packages are written in R without compiled code. R 4.1 or later is required.</p>
+    <div data-online><div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>install.packages</span>(<span class=s>"remotes"</span>)
+remotes::<span class=k>install_github</span>(<span class=s>"el-cordero/damterra"</span>,
+                        subdir = <span class=s>"damterra"</span>)
+
+<span class=c># Map application</span>
+remotes::<span class=k>install_github</span>(<span class=s>"el-cordero/damterra"</span>,
+                        subdir = <span class=s>"damterrastudio"</span>)</code></pre></div></div>
+    <div data-local hidden><p>Download the repository, open <code>damterra-project.Rproj</code> in RStudio and run:</p><div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>source</span>(<span class=s>"setup.R"</span>)    <span class=c># installs the required packages</span>
+<span class=k>source</span>(<span class=s>"run-app.R"</span>)  <span class=c># opens the application</span>
+
+<span class=c># Installation as packages</span>
+<span class=k>install.packages</span>(<span class=k>c</span>(<span class=s>"damterra"</span>, <span class=s>"damterrastudio"</span>),
+                 repos = NULL, type = <span class=s>"source"</span>)</code></pre></div></div>
+    <p style="margin-top:16px">WhiteboxTools can be selected as an alternative engine for drainage, storage and terrain conditioning through the R package <a href="https://CRAN.R-project.org/package=whitebox">whitebox</a>.</p></div>
+  <div><h2>Scope of the results</h2><p>Results are level-pool screening estimates for the comparison of options. They are not an engineering design. The following are outside the scope of the package:</p>
+    <ul><li>flood routing, spillway capacity and dam-breach hazard</li><li>seepage, foundation conditions and slope stability</li><li>cost, land acquisition and permitting</li></ul>
+    <p style="margin-top:14px">Accuracy depends on the elevation data. Bridges, culverts and existing embankments need review before an analysis.</p></div>
+  <div><h2>Citation</h2><p>Please cite the version of the software that was used.</p><div class="code many"><button class="copy" type="button">Copy</button><pre><code>@software{damterra,
+  author  = {Cordero, Elvin},
+  title   = {damterra: terrain-based screening of
+             dams and reservoirs in R},
+  version = {0.7.0},
+  year    = {2026},
+  url     = {https://github.com/el-cordero/damterra}
+}</code></pre></div></div>
+  <div><h2>Questions and contributions</h2><p>Error reports, questions and suggestions are collected as issues on GitHub. A short script that reproduces the problem with <a href="reference/example_valley.html"><code>example_valley()</code></a> is the most useful report. Confidential terrain data and site names should not be posted.</p>
+    <p style="margin-top:18px"><a class="btn main" href="https://github.com/el-cordero/damterra/issues">GitHub issues</a> <a class="btn" href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">How to contribute</a></p></div>
+</div></section>
+<div class="tip" id="tip" hidden></div>
+<script src="assets/results.js"></script><script src="assets/engine.js"></script><script src="assets/scene.js"></script><script src="assets/home.js"></script><script src="assets/terrain.js" defer onload="startScene()"></script>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="articles/damterra.html">Guide</a></li><li><a href="reference/index.html">Function reference</a></li><li><a href="articles/accuracy.html">Verification</a></li><li><a href="user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="index.html#install">Installation</a></li><li><a href="news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="assets/search.js"></script><script src="assets/site.js"></script>
+
+</body></html>

@@ -1,0 +1,46 @@
+Package: damterra
+Title: Terrain-Based Screening of Dams and Reservoirs
+Version: 0.7.0
+Authors@R: c(
+    person("Elvin", "Cordero", , "elvin.cordero@seamountgeo.com",
+           role = c("aut", "cre", "cph")),
+    person("Sonja", "Teschemacher", role = c("ctb", "cph"),
+           comment = "LOCASIN test case in inst/extdata/locasin"),
+    person("The Archivo Project Authors", role = "cph",
+           comment = "Archivo typeface in inst/report and vignettes (SIL OFL 1.1)")
+  )
+Description: Screening-level analysis of dam and reservoir sites from a digital
+    elevation model. Delineates the connected reservoir behind a proposed dam
+    axis, computes its elevation-area-storage relation, and solves for the water
+    level that stores a required volume. Measures the volume
+    or area of embankments, walls and sheet pile walls on the terrain, compares
+    alternative dams, removes existing dams from the terrain, traces contributing drainage area, converts design rainfall to
+    runoff volume, screens stream networks for candidate sites subject to
+    engineering and land-use constraints, quantifies uncertainty by Monte Carlo
+    simulation, and writes formatted site reports. Core methods run in R with
+    'terra'. 'WhiteboxTools' (Lindsay, 2016, <doi:10.1016/j.cageo.2016.07.003>)
+    can be selected as an alternative engine through the 'whitebox'
+    package. Results are static, level-pool
+    screening estimates and not engineering designs.
+License: MIT + file LICENSE
+URL: https://el-cordero.github.io/damterra/, https://github.com/el-cordero/damterra
+BugReports: https://github.com/el-cordero/damterra/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.1)
+Imports:
+    graphics,
+    grDevices,
+    stats,
+    terra (>= 1.7-0),
+    utils
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    whitebox (>= 2.2.0)
+SystemRequirements: WhiteboxTools (optional, for engine = "whitebox")
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

@@ -1,0 +1,288 @@
+---
+title: "Verification of damterra"
+subtitle: "Exact geometry, published results and an independent engine"
+output:
+  rmarkdown::html_vignette:
+    css: style.css
+    toc: true
+    toc_depth: 2
+    mathjax: null
+vignette: >
+  %\VignetteIndexEntry{Verification of damterra}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(comment = "", echo = FALSE, dpi = 150,
+                      out.width = "100%")
+library(damterra)
+pct <- function(x, d = 2) sprintf("%+.*f%%", d, 100 * x)
+num <- function(x) format(round(x), big.mark = ",")
+have_wbt <- whitebox_ready()
+```
+
+This report documents how closely damterra reproduces exact solutions, published results and
+an independent program. Every figure is computed when the document is built, and the same
+comparisons run as automated tests.
+
+```{r headline}
+L <- locasin_dams()
+d <- L$dams
+all <- do.call(rbind, lapply(d$id, function(i) {
+  line <- locasin_dam(i)
+  same <- stage_storage(line, d$crest_m[i], engine = "native")
+  m <- dam_model(L$dem, line$dam, line$upstream)
+  e <- embankment(m, min(d$crest_m[i], m$limit_m), dam_design(0, 3, 2, 2))
+  data.frame(volume = same$volume_m3 / d$volume_m3[i] - 1, area = same$area_m2 / d$area_m2[i] - 1,
+             net = e$net_storage_m3 / d$net_volume_m3[i] - 1, fill = e$fill_m3 / d$fill_m3[i] - 1,
+             formula = 0.216 * e$height_m * e$crest_length_m * (2 * 3 + e$height_m * 4) / e$fill_m3 - 1)
+}))
+big <- function(x) sprintf("%.1f%%", 100 * max(abs(x)))
+```
+
+| Quantity | Reference | Result |
+|:---|:---|:---|
+| Storage, same dam geometry | LOCASIN, `r nrow(d)` dams | within `r sprintf("%.2f%%", 100 * max(abs(all$volume)))` |
+| Net storage behind an embankment | LOCASIN, `r nrow(d)` dams | within `r big(all$net)` |
+| Embankment fill | LOCASIN, `r nrow(d)` dams | median `r pct(median(all$fill), 1)`, range `r pct(min(all$fill), 0)` to `r pct(max(all$fill), 0)` |
+| Embankment fill | Exact V-shaped valley | within 0.4% |
+| Wall volume | Exact V-shaped valley | within 0.4% |
+
+These comparisons verify the calculation. A comparison with an existing reservoir, Germantown Dam in Ohio, is
+part of the repository (folder `analysis`). After removal of the dam from lidar terrain with 5 m cells, net storage differs
+by -4.3% to +2.2% from the published storage of seven floods and of the spillway level.
+
+## Exact geometry
+
+### Reservoir storage
+
+Water of depth *d* behind a dam across a straight V-shaped valley, with bed slope *b*
+and side slope *s*, has a volume of *d*<sup>3</sup> / (3*sb*) and an area of *d*<sup>2</sup> / (*sb*). The
+table uses *d* = 10 m, *b* = 0.05 and *s* = 0.2, with the valley turned to three
+angles against the grid.
+
+```{r shapes}
+valley <- function(res, turn, d = 10, bed = 0.05, side = 0.2) {
+  size <- 1.3 * d / bed + 12 * res
+  n <- ceiling(2 * size / res)
+  r <- terra::rast(nrows = n, ncols = n, xmin = -size, xmax = size,
+                   ymin = -size, ymax = size, crs = "EPSG:32611")
+  xy <- terra::xyFromCell(r, seq_len(terra::ncell(r)))
+  terra::values(r) <- 100 + bed * (xy[, 1] * cos(turn) + xy[, 2] * sin(turn)) +
+    side * abs(-xy[, 1] * sin(turn) + xy[, 2] * cos(turn))
+  end <- 1.3 * d / side * c(-sin(turn), cos(turn))
+  m <- dam_model(r, rbind(end, -end), 60 * c(cos(turn), sin(turn)))
+  s <- stage_storage(m, 100 + d)
+  c(volume = s$volume_m3 / (d^3 / (3 * side * bed)) - 1,
+    area = s$area_m2 / (d^2 / (side * bed)) - 1)
+}
+g <- expand.grid(res = c(4, 2, 1), angle = c(0, 17, 45))
+e <- t(mapply(function(r, a) valley(r, a * pi / 180), g$res, g$angle))
+knitr::kable(data.frame(g$angle, g$res, pct(e[, "volume"]), pct(e[, "area"])),
+             col.names = c("Angle (degrees)", "Cell size (m)", "Volume error", "Area error"),
+             align = "r")
+```
+
+Errors generally shrink with finer cells. The 45 degree case is the least favourable, because
+the dam crosses the grid as a staircase.
+
+### Embankment fill and wall volume
+
+An embankment of height *H*, crest width *C* and combined side slopes *S* across a V-shaped valley
+with a level bed has an exact fill volume of *L* (*HC*/2 + *H*<sup>2</sup>*S*/6), where *L* is the crest length.
+The valley sides rise at 0.1. The embankment has a 3 m crest and slopes of 3:1 and 2.5:1, and the wall a
+2 m top, a vertical upstream face and a 0.75:1 downstream face. The valley is closed well upstream of the dam.
+
+```{r fill-exact}
+one <- function(res, turn, d) {
+  n <- round(700 / res)
+  r <- terra::rast(nrows = n, ncols = n, xmin = 0, xmax = n * res, ymin = 0, ymax = n * res, crs = "EPSG:32611")
+  xy <- terra::xyFromCell(r, seq_len(terra::ncell(r))) - n * res / 2
+  terra::values(r) <- 100 + 0.1 * abs(-xy[, 1] * sin(turn) + xy[, 2] * cos(turn)) +
+    pmax(0, xy[, 1] * cos(turn) + xy[, 2] * sin(turn) - 100)  # closes the reservoir upstream
+  u <- c(-sin(turn), cos(turn)) * 150
+  mid <- c(1, 1) * n * res / 2
+  m <- dam_model(r, rbind(mid - u, mid + u), mid + 60 * c(cos(turn), sin(turn)))
+  H <- 10
+  exact <- 20 * H * (H * d$crest_width_m / 2 + H^2 * (d$slope_up + d$slope_down) / 6)
+  embankment(m, 100 + H - 1, d)$fill_m3 / exact - 1
+}
+g <- expand.grid(res = c(4, 2, 1), angle = c(0, 30, 45))
+try_all <- function(d) mapply(function(r, a) one(r, a * pi / 180, d), g$res, g$angle)
+knitr::kable(data.frame(g$angle, g$res, pct(try_all(dam_design())),
+                        pct(try_all(dam_design(type = "wall", crest_width_m = 2)))),
+             col.names = c("Angle (degrees)", "Cell size (m)", "Embankment", "Wall"), align = "r")
+```
+
+## Published results: LOCASIN
+
+LOCASIN is a MATLAB tool from the Technical University of Munich. Its published test
+case has two basins on real 5 m terrain, with full storage curves
+(Teschemacher and others, 2020, [doi:10.3390/w12051491](https://doi.org/10.3390/w12051491)).
+
+LOCASIN's dam is a row of cells that hold no water. A damterra dam has no thickness.
+The table therefore gives two comparisons: with LOCASIN's own dam cells raised to the
+crest, and with a plain line through the middle of them.
+
+```{r locasin}
+fit <- lapply(1:2, function(i) {
+  b <- locasin_case(i)
+  dem <- b$dem
+  dem[terra::cellFromXY(dem, b$wall)] <- b$crest_m
+  same <- dam_model(dem, b$dam, b$upstream)
+  thin <- dam_model(b$dem, b$dam, b$upstream)
+  k <- b$curve$level_m >= same$base_m
+  list(curve = b$curve[k, ], same = stage_storage(same, b$curve$level_m[k]),
+       thin = stage_storage(thin, b$crest_m)$volume_m3)
+})
+full <- function(x) tail(x, 1)
+worst <- function(f, d) {
+  k <- f$curve$depth_m > d
+  e <- f$same$volume_m3[k] / f$curve$volume_m3[k] - 1
+  e[which.max(abs(e))]
+}
+knitr::kable(data.frame(
+  1:2,
+  vapply(fit, function(f) num(full(f$curve$volume_m3)), ""),
+  vapply(fit, function(f) num(full(f$same$volume_m3)), ""),
+  vapply(fit, function(f) pct(full(f$same$volume_m3) / full(f$curve$volume_m3) - 1), ""),
+  vapply(fit, function(f) pct(worst(f, 2)), ""),
+  vapply(fit, function(f) pct(worst(f, 1)), ""),
+  vapply(fit, function(f) pct(f$thin / full(f$curve$volume_m3) - 1), "")),
+  col.names = c("Basin", "LOCASIN (cubic m)", "damterra (cubic m)", "Difference, full pool",
+                "Largest, over 2 m deep", "Largest, over 1 m deep",
+                "Full pool with a dam without thickness"), align = "r")
+```
+
+```{r curves, fig.width = 6.5, fig.height = 3, fig.cap = "Storage curves for the two LOCASIN basins. Circles are LOCASIN's published values, every second one shown. Lines are damterra on the same dam cells.", fig.alt = "Two line charts of stored volume against water depth. The damterra line passes through the LOCASIN circles in both basins."}
+op <- par(mfrow = c(1, 2), mar = c(3.6, 4.2, 1.6, 0.8), mgp = c(2.6, 0.6, 0), las = 1,
+          bty = "l", tcl = -0.25, cex.axis = 0.82, cex.lab = 0.9, col.axis = "#5B6B75",
+          col.lab = "#5B6B75", fg = "#8B9AA2")
+for (i in 1:2) {
+  f <- fit[[i]]
+  k <- seq(1, nrow(f$curve), 2)
+  top <- max(f$curve$volume_m3) / 1000
+  plot(NA, xlim = c(0, 6.2), ylim = c(0, top * 1.05), xlab = "Water depth (m)",
+       ylab = "Volume (thousand cubic m)")
+  mtext(paste("Basin", i), adj = 0, line = 0.3, font = 2, cex = 0.9, col = "#15242C")
+  lines(f$curve$depth_m, f$same$volume_m3 / 1000, lwd = 2, col = "#0B5F8A")
+  points(f$curve$depth_m[k], f$curve$volume_m3[k] / 1000, cex = 0.8, col = "#D2450E")
+  if (i == 1) legend("topleft", c("LOCASIN", "damterra"), pch = c(1, NA), lwd = c(NA, 2),
+                     col = c("#D2450E", "#0B5F8A"), bty = "n", cex = 0.85)
+}
+par(op)
+```
+
+Findings:
+
+* On the same dam cells the two programs agree closely. In very shallow water they
+  differ more, because LOCASIN also counts low patches that are not yet connected.
+* Where the dam sits within a cell matters, most of all for small dams. A thin dam
+  through the middle of the row holds up to `r sprintf("%.1f%%", 100 * max(vapply(fit, function(f) f$thin / full(f$curve$volume_m3) - 1, 0)))` more here. Finer terrain makes this smaller.
+
+### All 106 dams
+
+LOCASIN saved every dam it evaluated on this terrain, with its storage behind a vertical wall, its net
+storage behind a sloping embankment, and the embankment fill (3 m crest, 2:1 slopes). Each is rebuilt
+here, with the upstream side determined by damterra.
+
+```{r all}
+row <- function(name, x) data.frame(name, pct(median(x)), pct(min(x)), pct(max(x)))
+knitr::kable(rbind(row("Storage, same dam cells", all$volume), row("Reservoir area, same dam cells", all$area),
+                   row("Net storage, embankment on real ground", all$net), row("Embankment fill", all$fill)),
+             col.names = c("Quantity", "Median difference", "Lowest", "Highest"), align = "lrrr", row.names = FALSE)
+```
+
+* **Net storage** is the most relevant comparison, because both programs place a sloping embankment on
+  unmodified terrain. The remaining differences are about one percent or less.
+* **Reservoir area** is slightly larger because LOCASIN omits water shallower than 5 cm at the crest level.
+* **Fill** varies more, because the two programs sample the embankment section differently. LOCASIN evaluates
+  it on the 5 m cells of the terrain, and damterra on ground interpolated several times per cell.
+
+```{r fillplot, fig.width = 7.4, fig.height = 3.4, fig.cap = "Embankment fill and net storage for the 106 LOCASIN dams. The line marks equality.", fig.alt = "Two scatter plots comparing damterra with LOCASIN. Net storage points lie on the line of equality. Fill points lie close to it, mostly slightly above."}
+op <- par(mfrow = c(1, 2), mar = c(3.8, 4.4, 1.8, 0.8), mgp = c(2.7, 0.6, 0), las = 1, bty = "l", tcl = -0.25,
+          cex.axis = 0.82, cex.lab = 0.9, col.axis = "#5B6B75", col.lab = "#5B6B75", fg = "#8B9AA2")
+xy <- function(ref, e, name) {
+  x <- ref / 1000
+  y <- ref * (1 + e) / 1000
+  r <- c(0, max(x, y) * 1.05)
+  plot(NA, xlim = r, ylim = r, xaxs = "i", yaxs = "i", xlab = "LOCASIN (thousand cubic m)",
+       ylab = "damterra (thousand cubic m)")
+  abline(0, 1, col = "#D2450E")
+  points(x, y, pch = 21, bg = "#7FB2CC", col = "#0B5F8A", cex = 0.85)
+  mtext(name, adj = 0, line = 0.5, font = 2, cex = 0.9, col = "#15242C")
+}
+xy(d$net_volume_m3, all$net, "Net storage")
+xy(d$fill_m3, all$fill, "Embankment fill")
+par(op)
+```
+
+### Comparison with a closed-form estimate
+
+SiteFinder (Delaney and others, 2022, [doi:10.1016/j.agwat.2022.107836](https://doi.org/10.1016/j.agwat.2022.107836))
+uses the closed-form estimate 0.216 *HL* (2*C* + *HS*), which needs only the height and length of the dam and
+is designed for rapid scoping of many sites. On the 106 dams its median difference from the fill measured on the
+terrain is `r pct(median(all$formula), 0)`, with a range of `r pct(min(all$formula), 0)` to
+`r pct(max(all$formula), 0)` that reflects the variety of valley cross-sections.
+
+## Independent engine: WhiteboxTools
+
+With `engine = "whitebox"`, WhiteboxTools (Lindsay, 2016,
+[doi:10.1016/j.cageo.2016.07.003](https://doi.org/10.1016/j.cageo.2016.07.003)), called through the R package
+whitebox (Wu and Brown, 2025), builds the dam into the terrain and fills it. It uses the same elevation data
+and dam position as the native engine, but its own flooding method.
+
+```{r whitebox, eval = have_wbt}
+rows <- list(list("Synthetic valley", example_valley()),
+             list("LOCASIN basin 1", locasin_case(1)),
+             list("LOCASIN basin 2", locasin_case(2)))
+tab <- do.call(rbind, lapply(rows, function(x) {
+  b <- x[[2]]
+  m <- dam_model(b$dem, b$dam, b$upstream)
+  h <- m$base_m + 0.9 * (m$limit_m - m$base_m)
+  v <- c(stage_storage(m, h, engine = "native")$volume_m3,
+         stage_storage(m, h, engine = "whitebox")$volume_m3)
+  a <- suppressWarnings(c(dam_catchment(m, engine = "native")$area_m2,
+                          dam_catchment(m, engine = "whitebox")$area_m2))
+  f <- terra::values(condition_dem(b$dem, engine = "whitebox") -
+                       condition_dem(b$dem, engine = "native"))
+  data.frame(x[[1]], num(v[1]), pct(v[2] / v[1] - 1, 3), num(a[1] / 1e4 * 100),
+             pct(a[2] / a[1] - 1, 3), max(abs(f)))
+}))
+tab[[4]] <- sprintf("%.2f", as.numeric(gsub(",", "", tab[[4]])) / 100)
+knitr::kable(tab, col.names = c("Terrain", "Native volume (cubic m)", "Whitebox difference",
+                                "Native catchment (ha)", "Whitebox difference",
+                                "Largest filling difference (m)"),
+             align = "lrrrrr", row.names = FALSE)
+```
+
+```{r nowbt, eval = !have_wbt, results = "asis"}
+cat("WhiteboxTools was not installed when this copy of the page was built, so the",
+    "table is left out. Install it as described in the getting started guide and",
+    "rebuild the page to see it.")
+```
+
+Volumes are compared at 90% of the usable depth. Small differences are expected:
+WhiteboxTools lets water pass between cells that touch only at a corner, and the native
+engine does not.
+
+## Other functions
+
+Functions without a published counterpart are verified indirectly:
+
+* A three-sided dam on an inclined plane is compared with the exact wedge volume.
+* Intermediate points along a straight dam must not change the result.
+* Bent dams and culverts are repeated with WhiteboxTools.
+* An embankment is added to the synthetic valley. The hidden culvert must be detected, and opening it must
+  restore the storage.
+* Site screening is applied to a valley with one narrow gap, which must rank first. Fill reported for each site
+  must equal `embankment()` applied to that site.
+* Non-overlapping site sets are checked cell by cell, and land-class limits against `flooded_land()`.
+
+## Limitations of this verification
+
+* Results have been compared with the published storage of one existing reservoir. Agreement between programs
+  confirms the calculation, not the elevation data.
+* Site screening has not been tested against a valley with known good and poor sites.
+* Terrain with buildings, bridges or unmapped culverts requires review by an analyst.

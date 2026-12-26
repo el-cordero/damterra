@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dam_design() | damterra</title>
+<meta name="description" content="Dam type and cross-section. Function reference of the R package damterra.">
+<meta property="og:title" content="dam_design() | damterra"><meta property="og:description" content="Dam type and cross-section. Function reference of the R package damterra."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="../index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="../articles/damterra.html">Guide</a><a href="../reference/index.html" aria-current="page">Reference</a><a href="../articles/accuracy.html">Verification</a><a href="../user-guide.html">Application</a><a href="../news.html">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="wrap doc"><aside class="side"><details open><summary>Contents</summary><h2>Reservoir</h2><ul><li><a href="dam_model.html">dam_model()</a></li><li><a href="stage_storage.html">stage_storage()</a></li><li><a href="stage_for_volume.html">stage_for_volume()</a></li><li><a href="pool_depth.html">pool_depth()</a></li><li><a href="valley_profile.html">valley_profile()</a></li><li><a href="extend_dam.html">extend_dam()</a></li><li><a href="plot.dam_model.html">plot.dam_model()</a></li></ul><h2>Dam and quantities</h2><ul><li><a href="dam_design.html" aria-current="page">dam_design()</a></li><li><a href="embankment.html">embankment()</a></li><li><a href="dam_footprint.html">dam_footprint()</a></li><li><a href="compare_depths.html">compare_depths()</a></li><li><a href="compare_dams.html">compare_dams()</a></li></ul><h2>Existing dams</h2><ul><li><a href="undam.html">undam()</a></li><li><a href="read_dam.html">read_dam()</a></li></ul><h2>Screening of sites</h2><ul><li><a href="find_dam_sites.html">find_dam_sites()</a></li><li><a href="site_model.html">site_model()</a></li><li><a href="impoundment_index.html">impoundment_index()</a></li><li><a href="plot.dam_sites.html">plot.dam_sites()</a></li></ul><h2>Drainage and runoff</h2><ul><li><a href="dam_catchment.html">dam_catchment()</a></li><li><a href="flow_network.html">flow_network()</a></li><li><a href="storm_runoff.html">storm_runoff()</a></li><li><a href="condition_dem.html">condition_dem()</a></li><li><a href="suggest_culverts.html">suggest_culverts()</a></li></ul><h2>Land, uncertainty and report</h2><ul><li><a href="flooded_land.html">flooded_land()</a></li><li><a href="dam_uncertainty.html">dam_uncertainty()</a></li><li><a href="plot.dam_uncertainty.html">plot.dam_uncertainty()</a></li><li><a href="dam_report.html">dam_report()</a></li><li><a href="us_units.html">us_units()</a></li><li><a href="convert_units.html">convert_units()</a></li></ul><h2>Example and test data</h2><ul><li><a href="example_valley.html">example_valley()</a></li><li><a href="locasin_case.html">locasin_case()</a></li><li><a href="locasin_dams.html">locasin_dams()</a></li></ul><h2>Package and engines</h2><ul><li><a href="damterra-package.html">damterra</a></li><li><a href="whitebox_ready.html">whitebox_ready()</a></li></ul></details></aside><article class="text"><h1>dam_design()</h1><p class="lead">Dam type and cross-section</p>
+
+<p>Describes the structure that is placed along a dam axis: an earthfill embankment, a
+concrete or masonry wall, or a sheet pile wall. The result is passed as <code>design</code> to
+<code><a href="embankment.html">embankment()</a></code>, <code><a href="dam_footprint.html">dam_footprint()</a></code>, <code><a href="compare_depths.html">compare_depths()</a></code>, <code><a href="compare_dams.html">compare_dams()</a></code>,
+<code><a href="find_dam_sites.html">find_dam_sites()</a></code> and <code><a href="dam_report.html">dam_report()</a></code>.
+</p>
+
+
+<h2 id="usage">Usage</h2><div class="code"><pre><code><a href="../reference/dam_design.html">dam_design</a>(
+  freeboard_m = <span class=n>1</span>,
+  crest_width_m = NULL,
+  slope_up = NULL,
+  slope_down = NULL,
+  type = <span class=k>c</span>(<span class=s>"embankment"</span>, <span class=s>"wall"</span>, <span class=s>"sheet"</span>),
+  crest_m = NULL,
+  embedment_m = NULL,
+  face_up = NULL,
+  face_down = NULL,
+  surface = NULL
+)</code></pre></div><h2 id="arguments">Arguments</h2><dl class="args"><dt>freeboard_m</dt><dd>
+<p>Height of the crest above the water level, in metres.</p>
+</dd><dt>crest_width_m</dt><dd>
+<p>Width of the crest, or the thickness of a wall or sheet, in
+metres.</p>
+</dd><dt>slope_up, slope_down</dt><dd>
+<p>Horizontal distance per unit of height on the
+upstream and downstream face. Use 0 for a vertical face.</p>
+</dd><dt>type</dt><dd>
+<p><code>"embankment"</code>, <code>"wall"</code> or <code>"sheet"</code>.</p>
+</dd><dt>crest_m</dt><dd>
+<p>Optional fixed crest elevation, in metres.</p>
+</dd><dt>embedment_m</dt><dd>
+<p>Depth of the structure below the ground surface, in metres:
+stripping under an embankment, foundation depth of a wall, or penetration of a sheet.</p>
+</dd><dt>face_up, face_down</dt><dd>
+<p>Shape of a face with benches, steps or several slopes, as a
+two-column matrix: distance out from the edge of the crest and depth below the crest,
+both in metres, from the top down. Points with the same depth make a bench and points
+with the same distance a vertical step. Below the last point the face carries on with
+<code>slope_up</code> or <code>slope_down</code>, which by default is its last slope.</p>
+</dd><dt>surface</dt><dd>
+<p>The top of a dam as a raster, in the elevation unit of the model: terrain
+that contains the dam, such as the lidar data given to <code><a href="undam.html">undam()</a></code>, or a design surface.
+The dam is whatever rises above the ground of the model, and its shape is fixed.</p>
+</dd></dl><h2 id="details">Details</h2>
+
+<p>Dimensions that are left out take the defaults of the type:</p>
+
+<table>
+<tr>
+ <td style="text-align: left;">
+    </td><td style="text-align: right;"> <code>"embankment"</code> </td><td style="text-align: right;"> <code>"wall"</code> </td><td style="text-align: right;"> <code>"sheet"</code> </td>
+</tr>
+<tr>
+ <td style="text-align: left;">
+   Crest width or thickness </td><td style="text-align: right;"> 3 m </td><td style="text-align: right;"> 1.5 m </td><td style="text-align: right;"> 0.01 m </td>
+</tr>
+<tr>
+ <td style="text-align: left;">
+   Upstream slope </td><td style="text-align: right;"> 3:1 </td><td style="text-align: right;"> vertical </td><td style="text-align: right;"> vertical </td>
+</tr>
+<tr>
+ <td style="text-align: left;">
+   Downstream slope </td><td style="text-align: right;"> 2.5:1 </td><td style="text-align: right;"> 0.75:1 </td><td style="text-align: right;"> vertical </td>
+</tr>
+<tr>
+ <td style="text-align: left;">
+   Depth below ground </td><td style="text-align: right;"> 0 m </td><td style="text-align: right;"> 1 m </td><td style="text-align: right;"> 3 m </td>
+</tr>
+<tr>
+ <td style="text-align: left;">
+</td>
+</tr>
+
+</table>
+
+<p>These are starting values for screening, not design recommendations. Slopes depend on
+the fill and foundation, wall sections on stability, sheet penetration on the soil, and
+freeboard on waves, settlement and the spillway design flood.
+</p>
+<p>The crest normally follows the water level at a fixed <code>freeboard_m</code>. Give <code>crest_m</code> to
+fix its elevation instead, for example for an existing or already designed dam. The
+freeboard then varies with the water level.
+</p>
+
+
+<h2 id="value">Value</h2>
+
+<p>A list of class <code>dam_design</code>.
+</p>
+
+
+<h2 id="examples">Examples</h2><div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="../reference/dam_design.html">dam_design</a>()</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_design&gt; embankment: 1 m freeboard, 3 m crest, 3:1 upstream, 2.5:1 downstream</code></pre>
+
+
+
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="../reference/dam_design.html">dam_design</a>(freeboard_m = <span class=n>1.5</span>, crest_width_m = <span class=n>4</span>, slope_up = <span class=n>3</span>, slope_down = <span class=n>3</span>)</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_design&gt; embankment: 1.5 m freeboard, 4 m crest, 3:1 upstream, 3:1 downstream</code></pre>
+
+
+
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="../reference/dam_design.html">dam_design</a>(type = <span class=s>"wall"</span>, crest_width_m = <span class=n>2</span>)</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_design&gt; wall: 1 m freeboard, 2 m thick, vertical upstream, 0.75:1 downstream, 1 m below ground</code></pre>
+
+
+
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="../reference/dam_design.html">dam_design</a>(type = <span class=s>"sheet"</span>, embedment_m = <span class=n>5</span>)</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_design&gt; sheet pile wall: 1 m freeboard, 0.01 m thick, vertical upstream, vertical downstream, 5 m below ground</code></pre>
+
+
+
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=c># A bench 4 m wide, 6 m below the crest, on the downstream face</span>
+<a href="../reference/dam_design.html">dam_design</a>(slope_down = <span class=n>2</span>, face_down = <span class=k>rbind</span>(<span class=k>c</span>(<span class=n>12</span>, <span class=n>6</span>), <span class=k>c</span>(<span class=n>16</span>, <span class=n>6</span>)))</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_design&gt; embankment: 1 m freeboard, 3 m crest, 3:1 upstream, shaped (3 points, 1 bench, mean 2.67:1) downstream</code></pre>
+
+
+
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=c># A stepped face: steps 1 m high and 0.8 m deep</span>
+steps &lt;- <span class=k>cbind</span>(<span class=k>rep</span>(<span class=n>0</span>:<span class=n>9</span>, each = <span class=n>2</span>) * <span class=n>0.8</span> + <span class=k>rep</span>(<span class=k>c</span>(<span class=n>0</span>, <span class=n>0.8</span>), <span class=n>10</span>), <span class=k>rep</span>(<span class=n>1</span>:<span class=n>10</span>, each = <span class=n>2</span>))
+<a href="../reference/dam_design.html">dam_design</a>(type = <span class=s>"wall"</span>, face_down = steps)</code></pre></div>
+
+
+
+<pre class="out"><code>&lt;dam_design&gt; wall: 1 m freeboard, 1.5 m thick, vertical upstream, shaped (21 points, 10 benches, mean 0.8:1) downstream, 1 m below ground</code></pre><div class="near"><a href="plot.dam_model.html">Previous: plot.dam_model()</a><a href="embankment.html">Next: embankment()</a></div></article></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="../index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="../articles/damterra.html">Guide</a></li><li><a href="../reference/index.html">Function reference</a></li><li><a href="../articles/accuracy.html">Verification</a></li><li><a href="../user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="../index.html#install">Installation</a></li><li><a href="../news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="../assets/search.js"></script><script src="../assets/site.js"></script>
+
+</body></html>

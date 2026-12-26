@@ -1,0 +1,276 @@
+---
+title: "Screening a dam site with damterra"
+subtitle: "From an elevation model to a site report"
+output:
+  rmarkdown::html_vignette:
+    css: style.css
+    toc: true
+    toc_depth: 2
+    mathjax: null
+vignette: >
+  %\VignetteIndexEntry{Screening a dam site with damterra}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(comment = "", fig.width = 7.4, fig.height = 3.4,
+                      dpi = 130, out.width = "100%")
+```
+
+This guide works through a complete screening analysis: defining a dam axis, sizing the
+reservoir for design storms, estimating embankment quantities, comparing alternative sites,
+quantifying uncertainty and producing a report. It uses a synthetic valley, so every
+command can be run as written.
+
+```{r}
+library(damterra)
+v <- example_valley()
+```
+
+`v$dem` is the elevation model, `v$dam` the two abutments of the dam axis, and `v$upstream`
+a point on the upstream side. For a project site, supply a projected raster and coordinates in
+the same system, or line and point layers read with 'terra' or 'sf'.
+
+## Define the dam axis
+
+```{r}
+m <- dam_model(v$dem, v$dam, v$upstream, z_unit = "m")
+m
+```
+
+The maximum water surface is the level at which water would first escape. Here it is governed
+by the lower abutment, so a longer axis would increase capacity. `extend_dam()` lengthens an
+axis to a given crest elevation. An axis with more than two points has bends. If `upstream` is
+omitted, the side with the higher valley floor is used.
+
+## Establish the storage requirement
+
+Runoff volume depends on the area draining to the dam, which changes with its position.
+
+```{r}
+a <- dam_catchment(m)
+a
+```
+
+The warning is significant: the elevation model does not extend to the drainage divide, so
+the area is a minimum. Project work needs data that cover the full drainage area.
+
+```{r}
+storm <- storm_runoff(a$area_m2, rain = c(2, 4, 6), coefficient = 0.5,
+                      area_unit = "m2", rain_unit = "in", volume_unit = "acre-ft")
+storm[c("rain", "runoff", "required")]
+```
+
+## Solve for the water level
+
+```{r}
+need <- stage_for_volume(m, storm$required, unit = "acre-ft")
+us_units(need, "acre-ft")
+```
+
+`depth_ft` is the water depth at the dam. If an alignment cannot store a volume, `status` gives
+the reason and the last column the shortfall.
+
+```{r, fig.height = 4.6}
+level <- need$level_m[3]
+plot(m, level, units = "us")
+```
+
+## Choose a dam type and measure it
+
+`embankment()` builds the dam along the axis on the actual ground surface and measures it.
+`dam_design()` sets the type and its dimensions. An embankment has a crest width and two side
+slopes, a wall has a thickness, two faces and a foundation depth, and a sheet pile wall has a
+thickness and a penetration depth. The defaults are screening
+assumptions, not design recommendations.
+
+```{r}
+design <- dam_design(freeboard_m = 1, crest_width_m = 3, slope_up = 3, slope_down = 2.5)
+e <- us_units(embankment(m, level, design), "acre-ft")
+e[c("crest_ft", "height_ft", "crest_length_ft", "fill_yd3", "net_storage_acreft", "storage_ratio")]
+```
+
+`storage_ratio` is net storage per unit of fill. Net storage deducts the space taken up by
+the upstream face.
+
+```{r}
+plot(m, level, type = "section", design = design, units = "us")
+plot(m, level, type = "profile", design = design, units = "us")
+```
+
+The same axis as a wall and as a sheet pile wall:
+
+```{r}
+types <- list(Embankment = design, Wall = dam_design(type = "wall"),
+              `Sheet pile` = dam_design(type = "sheet", embedment_m = 5))
+q <- do.call(rbind, lapply(types, function(d) us_units(embankment(m, level, d), "acre-ft")))
+q[c("height_ft", "fill_yd3", "foundation_yd3", "sheet_ft2", "net_storage_acreft")]
+```
+
+A crest normally follows the water level at a set freeboard. Use `crest_m` for a crest at a fixed
+elevation, for example for an existing dam. `dam_footprint()` gives the ground covered as a polygon.
+
+`compare_depths()` repeats the calculation over a range of depths, which shows whether a higher
+dam at the same site is a better investment.
+
+```{r, fig.height = 5}
+d <- compare_depths(m, design = design, catchment_m2 = a$area_m2)
+plot(d, "us")
+```
+
+Faces with benches or steps are given as points, measured out and down from the edge of the crest.
+
+```{r benches, fig.height = 3.4}
+benched <- dam_design(slope_up = 2.5, slope_down = 2, face_down = rbind(c(8, 4), c(12, 4)))
+embankment(m, 112, benched)[c("crest_m", "fill_m3", "footprint_m2")]
+plot(m, 112, type = "profile", design = benched)
+```
+
+## Compare dams
+
+`compare_dams()` sets several dams side by side. They can differ in alignment, bends, type and
+water level. Here each must store the same volume.
+
+```{r, fig.height = 4.6}
+bent <- dam_model(v$dem, rbind(v$dam[1, ], c(500380, 4000640), v$dam[2, ]), v$upstream)
+d <- compare_dams(list(Straight = m, Bent = bent, `Bent wall` = bent), volume = 200, unit = "acre-ft",
+                  design = list(design, design, dam_design(type = "wall")))
+us_units(d, "acre-ft")[c("name", "type", "depth_ft", "crest_length_ft", "fill_yd3", "storage_ratio")]
+plot(d, "us")
+```
+
+## Screen for alternative sites
+
+`find_dam_sites()` evaluates alignments along the stream network and ranks those that satisfy
+the requirement. Use `runoff` in place of `volume` to size each site for its own drainage area.
+
+```{r}
+s <- find_dam_sites(v$dem, volume = 150, unit = "acre-ft", max_length = 350, n = 5,
+                    spacing = 50, design = design, overlap = FALSE)
+s
+```
+
+```{r, fig.height = 3.8}
+plot(s, "crossings")
+```
+
+The figure records why each crossing was accepted or rejected, which makes the screening
+traceable. Further controls:
+
+* `volume = c(min, max)` accepts a range and selects the best depth at each crossing.
+* `rank_by` takes one criterion, several, or named weights for a weighted score.
+* `land`, `land_limits`, `suited` and `unsuited` bring in land use, habitat or ownership.
+* `avoid` and `within` restrict the search area.
+
+Open a ranked site with `site_model()` and apply any function in this guide to it.
+
+```{r}
+best <- site_model(s, 1)
+us_units(stage_for_volume(best, 150, "acre-ft"), "acre-ft")
+```
+
+## Quantify uncertainty
+
+`dam_uncertainty()` runs a Monte Carlo simulation with errors in terrain elevation, dam
+alignment and required volume.
+
+```{r, fig.height = 3}
+set.seed(1)
+u <- dam_uncertainty(best, 150, "acre-ft", terrain_sd_m = 0.3, volume_cv = 0.15, runs = 40)
+plot(u, "ft")
+```
+
+In this example the required volume dominates. Refining the hydrology would reduce uncertainty
+more than a more accurate survey.
+
+## Account for culverts
+
+Elevation models show road and railway embankments as solid barriers, because culverts are
+not visible from above. The reservoir then ends at the road. `suggest_culverts()` identifies
+candidate crossings from depressions behind narrow ridges. Verify them against imagery before use.
+
+```{r, eval = FALSE}
+found <- suggest_culverts(dem)
+dam_model(dem, dam, upstream, culverts = found[1])
+```
+
+## Remove an existing dam
+
+Recent terrain data show existing dams as part of the ground. `undam()` takes a dam out, so that it
+can be analysed like a proposed one. Here a dam is first built into the example valley.
+
+```{r undam, fig.height = 3.6}
+away <- abs(terra::init(v$dem, "x") - v$dam[1, 1])
+lidar <- max(v$dem, 114 - terra::clamp(away - 3, lower = 0) / 2.5)
+
+x <- compare_undam(lidar, v$dam)
+x
+plot(x)
+
+ground <- undam(lidar, v$dam, method = "valley")
+stage_storage(dam_model(ground, v$dam, v$upstream), 112)
+```
+
+A dam often hides the old channel of the stream. If its course is known, for example from a map made
+before the dam was built, `undam()` can cut it into the rebuilt ground:
+
+```{r stream, eval = FALSE}
+undam(lidar, dam, method = "valley", stream = old_stream, stream_width_m = 25, stream_bed = c(221.5, 219.8))
+```
+
+`read_dam()` measures the section of the dam that was removed. Placed on the rebuilt ground, it shows
+how well the section represents the real dam. The dam can also be put back as it was, as a surface.
+
+```{r section, fig.height = 3.6}
+section <- read_dam(lidar, v$dam, v$upstream, ground = ground)
+section
+
+m <- dam_model(ground, v$dam, v$upstream)
+rbind(measured = embankment(m, 112, section),
+      surface = embankment(m, 112, dam_design(surface = lidar)))[c("crest_m", "fill_m3", "net_storage_m3")]
+```
+
+The ground under a dam cannot be observed, so the spread between methods is worth reporting. If a map
+or survey from before construction exists, use it with `method = "survey"`.
+
+## Produce a report
+
+`dam_report()` writes a self-contained page with key figures, site plan, sections, storage
+relation, quantities, assumptions and limitations. Sections for drainage area, affected land,
+alternative sites and uncertainty are included when supplied. It prints to PDF from any browser.
+
+```{r, eval = FALSE}
+dam_report(m, "site-report.html", volume = storm$required, unit = "acre-ft",
+           labels = c("2-inch storm", "4-inch storm", "6-inch storm"), design = design,
+           catchment = a, sites = s, title = "Example valley", author = "Your name")
+```
+
+Results can also be written as GIS layers and tables.
+
+```{r, eval = FALSE}
+terra::writeRaster(pool_depth(m, level), "water-depth-m.tif")
+terra::writeVector(pool_outline(m, level), "reservoir.gpkg")
+write.csv(us_units(compare_depths(m, design = design)), "elevation-area-storage.csv")
+```
+
+## Use WhiteboxTools as an alternative engine
+
+Drainage, storage and terrain conditioning can use 'WhiteboxTools', a separate free program.
+
+```{r, eval = FALSE}
+install.packages("whitebox")
+whitebox::install_whitebox()
+
+stage_storage(m, c(105, 110), engine = "whitebox")          # independent storage check
+dam_catchment(m, engine = "whitebox", method = "breach")    # breach embankments
+impoundment_index(v$dem, dam_length = 200)                  # index for every cell
+options(damterra.engine = "whitebox")                       # default for the session
+```
+
+## Scope
+
+The reservoir is a level water surface behind the dam axis. Hydrologic routing, seepage,
+foundation conditions, stability, spillway capacity, dam-breach hazard, cost and permitting are
+outside the scope of the package. Results support comparison of options and are not an
+engineering design.

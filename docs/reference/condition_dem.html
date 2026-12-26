@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>condition_dem() | damterra</title>
+<meta name="description" content="Remove hollows from an elevation model. Function reference of the R package damterra.">
+<meta property="og:title" content="condition_dem() | damterra"><meta property="og:description" content="Remove hollows from an elevation model. Function reference of the R package damterra."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="../index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="../articles/damterra.html">Guide</a><a href="../reference/index.html" aria-current="page">Reference</a><a href="../articles/accuracy.html">Verification</a><a href="../user-guide.html">Application</a><a href="../news.html">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="wrap doc"><aside class="side"><details open><summary>Contents</summary><h2>Reservoir</h2><ul><li><a href="dam_model.html">dam_model()</a></li><li><a href="stage_storage.html">stage_storage()</a></li><li><a href="stage_for_volume.html">stage_for_volume()</a></li><li><a href="pool_depth.html">pool_depth()</a></li><li><a href="valley_profile.html">valley_profile()</a></li><li><a href="extend_dam.html">extend_dam()</a></li><li><a href="plot.dam_model.html">plot.dam_model()</a></li></ul><h2>Dam and quantities</h2><ul><li><a href="dam_design.html">dam_design()</a></li><li><a href="embankment.html">embankment()</a></li><li><a href="dam_footprint.html">dam_footprint()</a></li><li><a href="compare_depths.html">compare_depths()</a></li><li><a href="compare_dams.html">compare_dams()</a></li></ul><h2>Existing dams</h2><ul><li><a href="undam.html">undam()</a></li><li><a href="read_dam.html">read_dam()</a></li></ul><h2>Screening of sites</h2><ul><li><a href="find_dam_sites.html">find_dam_sites()</a></li><li><a href="site_model.html">site_model()</a></li><li><a href="impoundment_index.html">impoundment_index()</a></li><li><a href="plot.dam_sites.html">plot.dam_sites()</a></li></ul><h2>Drainage and runoff</h2><ul><li><a href="dam_catchment.html">dam_catchment()</a></li><li><a href="flow_network.html">flow_network()</a></li><li><a href="storm_runoff.html">storm_runoff()</a></li><li><a href="condition_dem.html" aria-current="page">condition_dem()</a></li><li><a href="suggest_culverts.html">suggest_culverts()</a></li></ul><h2>Land, uncertainty and report</h2><ul><li><a href="flooded_land.html">flooded_land()</a></li><li><a href="dam_uncertainty.html">dam_uncertainty()</a></li><li><a href="plot.dam_uncertainty.html">plot.dam_uncertainty()</a></li><li><a href="dam_report.html">dam_report()</a></li><li><a href="us_units.html">us_units()</a></li><li><a href="convert_units.html">convert_units()</a></li></ul><h2>Example and test data</h2><ul><li><a href="example_valley.html">example_valley()</a></li><li><a href="locasin_case.html">locasin_case()</a></li><li><a href="locasin_dams.html">locasin_dams()</a></li></ul><h2>Package and engines</h2><ul><li><a href="damterra-package.html">damterra</a></li><li><a href="whitebox_ready.html">whitebox_ready()</a></li></ul></details></aside><article class="text"><h1>condition_dem()</h1><p class="lead">Remove hollows from an elevation model</p>
+
+<p>Prepares terrain so that every cell drains off the grid. This is meant for
+tracing flow. Do not measure storage on the result: filling removes the very
+hollows that hold water, and breaching cuts through the ground.
+</p>
+
+
+<h2 id="usage">Usage</h2><div class="code"><pre><code><a href="../reference/condition_dem.html">condition_dem</a>(
+  dem,
+  method = <span class=k>c</span>(<span class=s>"fill"</span>, <span class=s>"breach"</span>),
+  engine = NULL,
+  breach_distance = NULL,
+  max_cells = <span class=n>2e+07</span>
+)</code></pre></div><h2 id="arguments">Arguments</h2><dl class="args"><dt>dem</dt><dd>
+<p>Elevation model: a one-layer terra::SpatRaster or file path, in
+a projected coordinate system, with elevations increasing upwards.</p>
+</dd><dt>method</dt><dd>
+<p><code>"fill"</code> raises hollows to their lowest rim. <code>"breach"</code> cuts the
+cheapest channel out of each hollow, which suits road embankments with
+missing culverts, and needs <code>engine = "whitebox"</code>.</p>
+</dd><dt>engine</dt><dd>
+<p><code>"native"</code> or <code>"whitebox"</code>. The default is taken from
+<code>getOption("damterra.engine")</code>, or <code>"native"</code> if that is not set.</p>
+</dd><dt>breach_distance</dt><dd>
+<p>Longest channel to cut, in map units, before a hollow
+is filled instead. The default is 50 cells.</p>
+</dd><dt>max_cells</dt><dd>
+<p>Largest accepted elevation model, in cells.</p>
+</dd></dl><h2 id="details">Details</h2>
+
+<p>With <code>engine = "whitebox"</code>, filling follows Wang and Liu (2006) and breaching the
+least-cost approach of Lindsay and Dhun (2015).
+</p>
+
+
+<h2 id="value">Value</h2>
+
+<p>A terra::SpatRaster in the elevation unit of <code>dem</code>.
+</p>
+
+
+<h2 id="references">References</h2>
+
+<p>Wang, L. and Liu, H. (2006). An efficient method for identifying and filling surface
+depressions in digital elevation models for hydrologic analysis and modelling.
+<em>International Journal of Geographical Information Science</em>, 20(2), 193-213.
+<a href="https://doi.org/10.1080/13658810500433453">doi:10.1080/13658810500433453</a>
+</p>
+<p>Lindsay, J.B. and Dhun, K. (2015). Modelling surface drainage patterns in altered
+landscapes using LiDAR. <em>International Journal of Geographical Information Science</em>,
+29(3), 397-411. <a href="https://doi.org/10.1080/13658816.2014.975715">doi:10.1080/13658816.2014.975715</a>
+</p>
+
+
+<h2 id="examples">Examples</h2><div class="code many"><button class="copy" type="button">Copy</button><pre><code>v &lt;- <a href="../reference/example_valley.html">example_valley</a>()
+filled &lt;- <a href="../reference/condition_dem.html">condition_dem</a>(v$dem)
+terra::<span class=k>global</span>(filled - v$dem, <span class=s>"max"</span>)</code></pre></div>
+
+
+
+<pre class="out"><code>              max
+elevation 1.64587</code></pre><div class="near"><a href="storm_runoff.html">Previous: storm_runoff()</a><a href="suggest_culverts.html">Next: suggest_culverts()</a></div></article></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="../index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="../articles/damterra.html">Guide</a></li><li><a href="../reference/index.html">Function reference</a></li><li><a href="../articles/accuracy.html">Verification</a></li><li><a href="../user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="../index.html#install">Installation</a></li><li><a href="../news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="../assets/search.js"></script><script src="../assets/site.js"></script>
+
+</body></html>

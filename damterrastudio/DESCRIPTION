@@ -1,0 +1,40 @@
+Package: damterrastudio
+Title: Interactive Screening of Dam and Reservoir Sites
+Version: 0.3.1
+Authors@R: c(
+    person("Elvin", "Cordero", , "elvin.cordero@seamountgeo.com",
+           role = c("aut", "cre", "cph")),
+    person("The Archivo Project Authors", role = "cph",
+           comment = "Archivo typeface in inst/www/fonts (SIL OFL 1.1)")
+  )
+Description: A map application for the 'damterra' package that runs locally in a
+    web browser. Draw a dam axis on an elevation model and edit its vertices on the
+    map or by coordinates, choose an embankment, wall or sheet pile wall and its
+    dimensions, and solve for the water level that meets a storage requirement.
+    Copy and adjust scenarios, show them together on the map and compare them.
+    Screen stream networks for alternative sites under engineering and land-use
+    constraints, quantify uncertainty, and export site reports, GIS layers,
+    tables and a reproducible R script. Includes a searchable user guide.
+License: MIT + file LICENSE
+URL: https://el-cordero.github.io/damterra/, https://github.com/el-cordero/damterra
+BugReports: https://github.com/el-cordero/damterra/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.1)
+Imports:
+    damterra (>= 0.4.0),
+    grDevices,
+    htmltools,
+    htmlwidgets,
+    jsonlite,
+    leaflet (>= 2.1.0),
+    png,
+    shiny (>= 1.7.0),
+    stats,
+    terra (>= 1.7-0),
+    utils
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1

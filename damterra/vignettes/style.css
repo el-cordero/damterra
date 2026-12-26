@@ -1,0 +1,29 @@
+@font-face { font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; src: url(archivo.woff2) format("woff2"); }
+:root { --ink: #15242c; --quiet: #5b6b75; --line: #d4dce0; --hair: #e8edef; --water: #0b5f8a; --field: #f4f7f8; --dam: #d2450e; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 860px; padding: 0 28px 72px; color: var(--ink); background: #fff;
+  font: 400 16px/1.6 Archivo, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums lining-nums; }
+h1.title { font-size: 38px; line-height: 1.12; font-weight: 650; letter-spacing: -0.02em; margin: 56px 0 10px; text-align: left; }
+.subtitle { font-size: 18px; font-weight: 400; color: var(--quiet); margin: 0 0 30px; }
+h2 { font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -0.012em; margin: 46px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; font-weight: 650; margin: 30px 0 8px; }
+p, ul, ol { margin: 0 0 14px; max-width: 72ch; }
+p:has(img), .figure { max-width: none; }
+li { margin: 4px 0; }
+a { color: var(--water); text-underline-offset: 2px; }
+code { font: 0.88em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--field); padding: 1px 5px; border-radius: 3px; }
+pre { background: var(--field); border: 1px solid var(--hair); border-radius: 5px; padding: 12px 15px; overflow-x: auto; margin: 0 0 16px; }
+pre code { background: none; padding: 0; font-size: 13.5px; }
+pre:not(.sourceCode) { background: #fff; border: 0; border-left: 3px solid var(--line); border-radius: 0; padding: 2px 0 2px 15px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.35; margin: 8px 0 22px; }
+th { font-weight: 600; vertical-align: bottom; padding: 0 0 8px 14px; border-bottom: 1.5px solid var(--ink); }
+td { padding: 8px 0 8px 14px; border-bottom: 1px solid var(--hair); }
+th:first-child, td:first-child { padding-left: 0; }
+img { max-width: 100%; display: block; margin: 12px 0 6px; }
+.caption, figcaption { color: var(--quiet); font-size: 14px; margin-bottom: 22px; }
+#TOC { font-size: 14.5px; margin: 0 0 24px; }
+#TOC ul { list-style: none; padding: 0; margin: 0; columns: 2; }
+#TOC a { text-decoration: none; line-height: 2; }
+code span.kw, code span.fu { color: var(--water); } code span.st { color: #8a4b12; } code span.co { color: #7b8a93; }
+@media (max-width: 640px) { h1.title { font-size: 29px; } #TOC ul { columns: 1; } table { display: block; overflow-x: auto; } }
+@media print { body { font-size: 10pt; padding: 0; max-width: none; } h2 { break-after: avoid; } table, img, pre { break-inside: avoid; } }

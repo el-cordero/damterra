@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-root="" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changes by version | damterra</title>
+<meta name="description" content="Changes in each version of damterra and damterrastudio.">
+<meta property="og:title" content="Changes by version | damterra"><meta property="og:description" content="Changes in each version of damterra and damterrastudio."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="articles/damterra.html">Guide</a><a href="reference/index.html">Reference</a><a href="articles/accuracy.html">Verification</a><a href="user-guide.html">Application</a><a href="news.html" aria-current="page">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="wrap doc"><aside class="side"><details open><summary>Contents</summary><ul><li><a href="#v0-7-0">Version 0.7.0</a></li><li><a href="#v0-6-0">Version 0.6.0</a></li><li><a href="#v0-5-0">Version 0.5.0</a></li><li><a href="#v0-4-0">Version 0.4.0</a></li><li><a href="#v0-3-0">Version 0.3.0</a></li><li><a href="#v0-2-0">Version 0.2.0</a></li><li><a href="#v0-1-0">Version 0.1.0</a></li><li><a href="#studio">damterrastudio</a></li></ul></details></aside><article class="text"><h1>Changes by version</h1><p class="lead">Package damterra</p><h2 id="v0-7-0">Version 0.7.0</h2>
+<ul>
+<li><code>undam()</code> and <code>compare_undam()</code> can cut the channel of a former stream into the rebuilt ground: <code>stream</code> gives its course, for example from a map made before the dam was built, with <code>stream_width_m</code>, <code>stream_bed</code> and <code>bank_slope</code>.</li>
+<li>The search for the toe of an existing dam no longer stops at a low bench. The lower part of the face beyond it is included in the footprint.</li>
+</ul>
+<h2 id="v0-6-0">Version 0.6.0</h2>
+<ul>
+<li><code>dam_design()</code> accepts faces with benches, steps and several slopes, as points from the crest down (<code>face_up</code>, <code>face_down</code>). Volumes, footprints, figures and reports follow them.</li>
+<li><code>dam_design(surface = )</code> takes the dam from a raster, such as the lidar data that contains an existing dam or a design surface. Its lowest crest point limits the freeboard.</li>
+<li><code>read_dam()</code> measures the usual cross-section of an existing dam, with its benches, and returns it as a design that can be placed on any axis.</li>
+</ul>
+<h2 id="v0-5-0">Version 0.5.0</h2>
+<ul>
+<li><code>undam()</code> removes an existing dam from the elevation data and rebuilds the ground beneath it, by a straight slope between the toes, along the course of the valley, with a smooth surface, or from an older survey such as a map from before the dam was built.</li>
+<li>The area to rebuild is found from the shape of the dam, or set by a width or a polygon.</li>
+<li><code>compare_undam()</code> sets the methods side by side, with a table and a plot of the ground under the crest.</li>
+</ul>
+<h2 id="v0-4-0">Version 0.4.0</h2>
+<ul>
+<li>Dams can be embankments, walls or sheet pile walls: <code>dam_design(type = )</code>. Each type has its own default dimensions, and a depth below ground (<code>embedment_m</code>).</li>
+<li>The crest can be fixed at an elevation (<code>crest_m</code>) instead of following the water level.</li>
+<li><code>embankment()</code> also reports freeboard, face area, foundation volume and, for sheet pile walls, sheet area.</li>
+<li><code>dam_footprint()</code> returns the ground covered by the dam as a polygon.</li>
+<li><code>compare_dams()</code> sets dams of different alignment, type and water level side by side, with a map of all of them.</li>
+<li><code>dam_report()</code> adapts to the dam type and can include a comparison of scenarios.</li>
+<li><code>plot()</code> draws the footprint, the foundation and sheet piles.</li>
+</ul>
+<h2 id="v0-3-0">Version 0.3.0</h2>
+<ul>
+<li><code>embankment()</code> measures fill volume, footprint, crest length and displaced storage of an earthfill embankment on the terrain. <code>dam_design()</code> sets its cross-section.</li>
+<li><code>compare_depths()</code> tabulates storage, area, fill and screening ratios across water depths.</li>
+<li><code>flooded_land()</code> reports the area of each land class affected by the reservoir.</li>
+<li><code>valley_profile()</code> and <code>plot(type = "profile")</code> give the long section of the reservoir.</li>
+<li><code>dam_report()</code> writes a formatted, self-contained site report.</li>
+<li><code>find_dam_sites()</code> now
+<ul>
+<li>ranks by storage per unit of embankment fill, single criteria or weighted scores,</li>
+<li>accepts a range of volumes and selects the best depth at each crossing,</li>
+<li>applies land-class limits and a maximum drainage area,</li>
+<li>can exclude overlapping reservoirs,</li>
+<li>records the outcome of every crossing evaluated in <code>crossings</code>.</li>
+</ul></li>
+<li>The column <code>required_m3</code> in the site table is now <code>storage_m3</code>, <code>unbeaten</code> is <code>nondominated</code>, and <code>efficiency</code> is replaced by <code>storage_ratio</code>.</li>
+<li>Figures share one style, with scale bar, north arrow and depth legend, in metric or US units.</li>
+<li>The LOCASIN benchmark now includes net storage and embankment fill for all 106 dams.</li>
+</ul>
+<h2 id="v0-2-0">Version 0.2.0</h2>
+<ul>
+<li>Dams can have any number of bends.</li>
+<li><code>find_dam_sites()</code> tries dams along every stream and ranks them. <code>site_model()</code> opens one.</li>
+<li><code>dam_uncertainty()</code> shows how errors in terrain, dam position and volume change the answer.</li>
+<li><code>culverts</code> in <code>dam_model()</code> lets water pass road embankments. <code>suggest_culverts()</code> looks for likely ones.</li>
+<li><code>flow_network()</code> traces drainage once for reuse with many dams.</li>
+<li><code>upstream</code> can be left out of <code>dam_model()</code>.</li>
+<li>All 106 dams tried by LOCASIN are included as a benchmark: <code>locasin_dams()</code>.</li>
+</ul>
+<h2 id="v0-1-0">Version 0.1.0</h2>
+<p>First version.</p>
+<ul>
+<li>Pool, storage curve and water depth behind a straight dam.</li>
+<li>Water level for a required volume.</li>
+<li>Drainage area of a dam and storm runoff.</li>
+<li>Optional 'WhiteboxTools' engine for storage, drainage, filling and breaching, and a whole-terrain site index.</li>
+<li>Checked against exact shapes, LOCASIN's published test case and 'WhiteboxTools'.</li>
+</ul><h2 id="studio">Application damterrastudio</h2><h3 id="section">0.3.1</h3>
+<ul>
+<li>Dams, contours and layers appear on the map when correction grids for a coordinate system cannot be downloaded, for example behind a company firewall.</li>
+<li>The storage axis and the results strip leave room for volumes of many million cubic metres.</li>
+</ul>
+<h3 id="section-1">0.3.0</h3>
+<ul>
+<li>Vertices can be added, moved and deleted on the map, with the keyboard, in a table of coordinates or as text.</li>
+<li>Undo and redo for alignments, culverts, dam sections and the list of scenarios.</li>
+<li>Dam types: embankment, wall and sheet pile, each with its own dimensions, a section drawn to scale and its footprint on the map. The crest can follow the water level or stay at a fixed elevation.</li>
+<li>Scenarios replace alternatives. One is always active. Copy, rename, delete and show all dams and reservoirs on the map, comparison at each scenario's own level or at one requirement, and a file to save and reopen them.</li>
+<li>Contours stay readable on aerial imagery: outlined lines, labels on index contours, and a choice of interval, colour and weight. Terrain shading steps back when a basemap is chosen.</li>
+<li>Searchable user guide inside the application, linked from each panel. <code>studio_guide()</code> writes it as a page.</li>
+<li>Scenarios are kept when terrain is clipped or replaced by other data for the same area.</li>
+</ul>
+<h3 id="section-2">0.2.0</h3>
+<ul>
+<li>Redesigned interface: workflow rail, results strip, neutral relief and one accent for dams.</li>
+<li>Engineering terminology throughout.</li>
+<li>Embankment section inputs, with crest length, fill volume and net storage per unit of fill updated live.</li>
+<li>Long section of the reservoir beside the valley cross-section.</li>
+<li>Site report with one click: key figures, site plan, sections, quantities, assumptions and limitations.</li>
+<li>Screening by storage per unit of fill, with land-class limits, a maximum drainage area, non-overlapping reservoirs and the outcome of every crossing on the map.</li>
+<li>Affected land by class for any polygon layer.</li>
+<li>Alternatives compared side by side, including embankment quantities.</li>
+<li>Acre-feet and cubic yards by default in US units. Starting values now match the units chosen.</li>
+<li>Entered volumes no longer drift when units are switched repeatedly.</li>
+</ul>
+<h3 id="section-3">0.1.0</h3>
+<p>First version.</p></article></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="articles/damterra.html">Guide</a></li><li><a href="reference/index.html">Function reference</a></li><li><a href="articles/accuracy.html">Verification</a></li><li><a href="user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="index.html#install">Installation</a></li><li><a href="news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="assets/search.js"></script><script src="assets/site.js"></script>
+
+</body></html>

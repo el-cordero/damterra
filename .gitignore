@@ -1,0 +1,21 @@
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store
+Rplots.pdf
+*.Rcheck
+check-results.txt
+# Local folders that are not published
+/builds/
+/data/
+/archive/
+/reports/
+/paper/
+/paper-ems/
+/paper-tgis/
+/docs/papers/
+/docs/status.md
+/docs/joss-submission.md
+/.github/workflows/draft-pdf.yaml
+/damterra/.github/
+/damterrastudio/.github/

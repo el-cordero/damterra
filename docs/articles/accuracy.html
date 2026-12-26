@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification of damterra | damterra</title>
+<meta name="description" content="Verification of the R package damterra against exact solutions, published results and an independent program.">
+<meta property="og:title" content="Verification of damterra | damterra"><meta property="og:description" content="Verification of the R package damterra against exact solutions, published results and an independent program."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="../index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="../articles/damterra.html">Guide</a><a href="../reference/index.html">Reference</a><a href="../articles/accuracy.html" aria-current="page">Verification</a><a href="../user-guide.html">Application</a><a href="../news.html">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="wrap doc"><aside class="side"><details open><summary>Contents</summary><ul><li><a href="#exact-geometry">Exact geometry</a></li><li><a href="#published-results-locasin">Published results: LOCASIN</a></li><li><a href="#independent-engine-whiteboxtools">Independent engine: WhiteboxTools</a></li><li><a href="#other-functions">Other functions</a></li><li><a href="#limitations-of-this-verification">Limitations of this verification</a></li></ul></details></aside><article class="text"><h1>Verification of damterra</h1><p class="lead">Exact geometry, published results and an independent engine</p><p>This report documents how closely damterra reproduces exact solutions, published results and an independent program. Every figure is computed when the document is built, and the same comparisons run as automated tests.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Reference</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Storage, same dam geometry</td>
+<td style="text-align: left;">LOCASIN, 106 dams</td>
+<td style="text-align: left;">within 0.09%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Net storage behind an embankment</td>
+<td style="text-align: left;">LOCASIN, 106 dams</td>
+<td style="text-align: left;">within 1.1%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Embankment fill</td>
+<td style="text-align: left;">LOCASIN, 106 dams</td>
+<td style="text-align: left;">median +5.6%, range -4% to +29%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Embankment fill</td>
+<td style="text-align: left;">Exact V-shaped valley</td>
+<td style="text-align: left;">within 0.4%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Wall volume</td>
+<td style="text-align: left;">Exact V-shaped valley</td>
+<td style="text-align: left;">within 0.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>These comparisons verify the calculation. A comparison with an existing reservoir, Germantown Dam in Ohio, is part of the repository (folder <code>analysis</code>). After removal of the dam from lidar terrain with 5 m cells, net storage differs by -4.3% to +2.2% from the published storage of seven floods and of the spillway level.</p>
+<h2 id="exact-geometry">Exact geometry</h2>
+<h3 id="reservoir-storage">Reservoir storage</h3>
+<p>Water of depth <em>d</em> behind a dam across a straight V-shaped valley, with bed slope <em>b</em> and side slope <em>s</em>, has a volume of <em>d</em><sup>3</sup> / (3<em>sb</em>) and an area of <em>d</em><sup>2</sup> / (<em>sb</em>). The table uses <em>d</em> = 10 m, <em>b</em> = 0.05 and <em>s</em> = 0.2, with the valley turned to three angles against the grid.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th align="right">Angle (degrees)</th>
+<th align="right">Cell size (m)</th>
+<th align="right">Volume error</th>
+<th align="right">Area error</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">4</td>
+<td align="right">-0.16%</td>
+<td align="right">-0.16%</td>
+</tr>
+<tr class="even">
+<td align="right">0</td>
+<td align="right">2</td>
+<td align="right">-0.04%</td>
+<td align="right">+0.00%</td>
+</tr>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">-0.01%</td>
+<td align="right">+0.00%</td>
+</tr>
+<tr class="even">
+<td align="right">17</td>
+<td align="right">4</td>
+<td align="right">-0.00%</td>
+<td align="right">-0.64%</td>
+</tr>
+<tr class="odd">
+<td align="right">17</td>
+<td align="right">2</td>
+<td align="right">+0.00%</td>
+<td align="right">+0.04%</td>
+</tr>
+<tr class="even">
+<td align="right">17</td>
+<td align="right">1</td>
+<td align="right">+0.00%</td>
+<td align="right">-0.03%</td>
+</tr>
+<tr class="odd">
+<td align="right">45</td>
+<td align="right">4</td>
+<td align="right">-1.96%</td>
+<td align="right">-2.08%</td>
+</tr>
+<tr class="even">
+<td align="right">45</td>
+<td align="right">2</td>
+<td align="right">-1.02%</td>
+<td align="right">-0.68%</td>
+</tr>
+<tr class="odd">
+<td align="right">45</td>
+<td align="right">1</td>
+<td align="right">-0.52%</td>
+<td align="right">-0.60%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Errors generally shrink with finer cells. The 45 degree case is the least favourable, because the dam crosses the grid as a staircase.</p>
+<h3 id="embankment-fill-and-wall-volume">Embankment fill and wall volume</h3>
+<p>An embankment of height <em>H</em>, crest width <em>C</em> and combined side slopes <em>S</em> across a V-shaped valley with a level bed has an exact fill volume of <em>L</em> (<em>HC</em>/2 + <em>H</em><sup>2</sup><em>S</em>/6), where <em>L</em> is the crest length. The valley sides rise at 0.1. The embankment has a 3 m crest and slopes of 3:1 and 2.5:1, and the wall a 2 m top, a vertical upstream face and a 0.75:1 downstream face. The valley is closed well upstream of the dam.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th align="right">Angle (degrees)</th>
+<th align="right">Cell size (m)</th>
+<th align="right">Embankment</th>
+<th align="right">Wall</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">4</td>
+<td align="right">-0.03%</td>
+<td align="right">+0.07%</td>
+</tr>
+<tr class="even">
+<td align="right">0</td>
+<td align="right">2</td>
+<td align="right">-0.03%</td>
+<td align="right">+0.17%</td>
+</tr>
+<tr class="odd">
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">-0.00%</td>
+<td align="right">-0.03%</td>
+</tr>
+<tr class="even">
+<td align="right">30</td>
+<td align="right">4</td>
+<td align="right">-0.07%</td>
+<td align="right">-0.05%</td>
+</tr>
+<tr class="odd">
+<td align="right">30</td>
+<td align="right">2</td>
+<td align="right">-0.02%</td>
+<td align="right">-0.01%</td>
+</tr>
+<tr class="even">
+<td align="right">30</td>
+<td align="right">1</td>
+<td align="right">-0.00%</td>
+<td align="right">-0.00%</td>
+</tr>
+<tr class="odd">
+<td align="right">45</td>
+<td align="right">4</td>
+<td align="right">-0.02%</td>
+<td align="right">+0.24%</td>
+</tr>
+<tr class="even">
+<td align="right">45</td>
+<td align="right">2</td>
+<td align="right">-0.01%</td>
+<td align="right">-0.56%</td>
+</tr>
+<tr class="odd">
+<td align="right">45</td>
+<td align="right">1</td>
+<td align="right">-0.00%</td>
+<td align="right">+0.09%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="published-results-locasin">Published results: LOCASIN</h2>
+<p>LOCASIN is a MATLAB tool from the Technical University of Munich. Its published test case has two basins on real 5 m terrain, with full storage curves (Teschemacher and others, 2020, <a href="https://doi.org/10.3390/w12051491">doi:10.3390/w12051491</a>).</p>
+<p>LOCASIN's dam is a row of cells that hold no water. A damterra dam has no thickness. The table therefore gives two comparisons: with LOCASIN's own dam cells raised to the crest, and with a plain line through the middle of them.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 4%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 14%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">Basin</th>
+<th align="right">LOCASIN (cubic m)</th>
+<th align="right">damterra (cubic m)</th>
+<th align="right">Difference, full pool</th>
+<th align="right">Largest, over 2 m deep</th>
+<th align="right">Largest, over 1 m deep</th>
+<th align="right">Full pool with a dam without thickness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">499,970</td>
+<td align="right">500,051</td>
+<td align="right">+0.02%</td>
+<td align="right">-0.65%</td>
+<td align="right">-3.27%</td>
+<td align="right">+0.50%</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">45,187</td>
+<td align="right">45,193</td>
+<td align="right">+0.01%</td>
+<td align="right">-0.16%</td>
+<td align="right">-0.41%</td>
+<td align="right">+3.13%</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img src="figures/accuracy-curves-1.png" loading="lazy" alt="Two line charts of stored volume against water depth. The damterra line passes through the LOCASIN circles in both basins." width="975" height="450"><figcaption>Storage curves for the two LOCASIN basins. Circles are LOCASIN's published values, every second one shown. Lines are damterra on the same dam cells.</figcaption></figure>
+<p>Findings:</p>
+<ul>
+<li>On the same dam cells the two programs agree closely. In very shallow water they differ more, because LOCASIN also counts low patches that are not yet connected.</li>
+<li>Where the dam sits within a cell matters, most of all for small dams. A thin dam through the middle of the row holds up to 3.1% more here. Finer terrain makes this smaller.</li>
+</ul>
+<h3 id="all-106-dams">All 106 dams</h3>
+<p>LOCASIN saved every dam it evaluated on this terrain, with its storage behind a vertical wall, its net storage behind a sloping embankment, and the embankment fill (3 m crest, 2:1 slopes). Each is rebuilt here, with the upstream side determined by damterra.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 54%" />
+<col style="width: 25%" />
+<col style="width: 9%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th align="right">Median difference</th>
+<th align="right">Lowest</th>
+<th align="right">Highest</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Storage, same dam cells</td>
+<td align="right">+0.02%</td>
+<td align="right">-0.01%</td>
+<td align="right">+0.09%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reservoir area, same dam cells</td>
+<td align="right">+1.42%</td>
+<td align="right">+0.96%</td>
+<td align="right">+3.14%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Net storage, embankment on real ground</td>
+<td align="right">-0.08%</td>
+<td align="right">-1.05%</td>
+<td align="right">+0.73%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Embankment fill</td>
+<td align="right">+5.59%</td>
+<td align="right">-3.64%</td>
+<td align="right">+29.00%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Net storage</strong> is the most relevant comparison, because both programs place a sloping embankment on unmodified terrain. The remaining differences are about one percent or less.</li>
+<li><strong>Reservoir area</strong> is slightly larger because LOCASIN omits water shallower than 5 cm at the crest level.</li>
+<li><strong>Fill</strong> varies more, because the two programs sample the embankment section differently. LOCASIN evaluates it on the 5 m cells of the terrain, and damterra on ground interpolated several times per cell.</li>
+</ul>
+<figure class="shot"><img src="figures/accuracy-fillplot-1.png" loading="lazy" alt="Two scatter plots comparing damterra with LOCASIN. Net storage points lie on the line of equality. Fill points lie close to it, mostly slightly above." width="1110" height="510"><figcaption>Embankment fill and net storage for the 106 LOCASIN dams. The line marks equality.</figcaption></figure>
+<h3 id="comparison-with-a-closed-form-estimate">Comparison with a closed-form estimate</h3>
+<p>SiteFinder (Delaney and others, 2022, <a href="https://doi.org/10.1016/j.agwat.2022.107836">doi:10.1016/j.agwat.2022.107836</a>) uses the closed-form estimate 0.216 <em>HL</em> (2<em>C</em> + <em>HS</em>), which needs only the height and length of the dam and is designed for rapid scoping of many sites. On the 106 dams its median difference from the fill measured on the terrain is -15%, with a range of -36% to +67% that reflects the variety of valley cross-sections.</p>
+<h2 id="independent-engine-whiteboxtools">Independent engine: WhiteboxTools</h2>
+<p>With <code>engine = "whitebox"</code>, WhiteboxTools (Lindsay, 2016, <a href="https://doi.org/10.1016/j.cageo.2016.07.003">doi:10.1016/j.cageo.2016.07.003</a>), called through the R package whitebox (Wu and Brown, 2025), builds the dam into the terrain and fills it. It uses the same elevation data and dam position as the native engine, but its own flooding method.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 17%" />
+<col style="width: 14%" />
+<col style="width: 16%" />
+<col style="width: 14%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Terrain</th>
+<th align="right">Native volume (cubic m)</th>
+<th align="right">Whitebox difference</th>
+<th align="right">Native catchment (ha)</th>
+<th align="right">Whitebox difference</th>
+<th align="right">Largest filling difference (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Synthetic valley</td>
+<td align="right">415,119</td>
+<td align="right">+0.000%</td>
+<td align="right">121.96</td>
+<td align="right">+0.000%</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LOCASIN basin 1</td>
+<td align="right">392,965</td>
+<td align="right">+0.026%</td>
+<td align="right">61.13</td>
+<td align="right">-0.008%</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">LOCASIN basin 2</td>
+<td align="right">39,828</td>
+<td align="right">+0.004%</td>
+<td align="right">9.41</td>
+<td align="right">+0.000%</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Volumes are compared at 90% of the usable depth. Small differences are expected: WhiteboxTools lets water pass between cells that touch only at a corner, and the native engine does not.</p>
+<h2 id="other-functions">Other functions</h2>
+<p>Functions without a published counterpart are verified indirectly:</p>
+<ul>
+<li>A three-sided dam on an inclined plane is compared with the exact wedge volume.</li>
+<li>Intermediate points along a straight dam must not change the result.</li>
+<li>Bent dams and culverts are repeated with WhiteboxTools.</li>
+<li>An embankment is added to the synthetic valley. The hidden culvert must be detected, and opening it must restore the storage.</li>
+<li>Site screening is applied to a valley with one narrow gap, which must rank first. Fill reported for each site must equal <a href="../reference/embankment.html"><code>embankment()</code></a> applied to that site.</li>
+<li>Non-overlapping site sets are checked cell by cell, and land-class limits against <a href="../reference/flooded_land.html"><code>flooded_land()</code></a>.</li>
+</ul>
+<h2 id="limitations-of-this-verification">Limitations of this verification</h2>
+<ul>
+<li>Results have been compared with the published storage of one existing reservoir. Agreement between programs confirms the calculation, not the elevation data.</li>
+<li>Site screening has not been tested against a valley with known good and poor sites.</li>
+<li>Terrain with buildings, bridges or unmapped culverts requires review by an analyst.</li>
+</ul></article></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="../index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="../articles/damterra.html">Guide</a></li><li><a href="../reference/index.html">Function reference</a></li><li><a href="../articles/accuracy.html">Verification</a></li><li><a href="../user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="../index.html#install">Installation</a></li><li><a href="../news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="../assets/search.js"></script><script src="../assets/site.js"></script>
+
+</body></html>

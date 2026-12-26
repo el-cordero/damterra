@@ -1,0 +1,68 @@
+test_that("depths are compared consistently with the single-level functions", {
+  v <- example_valley()
+  m <- dam_model(v$dem, v$dam, v$upstream)
+  d <- compare_depths(m, c(12, 4, 8), catchment_m2 = 2e6)
+  expect_equal(d$depth_m, c(4, 8, 12))
+  s <- stage_storage(m, m$base_m + d$depth_m)
+  expect_equal(d$storage_m3, s$volume_m3)
+  expect_equal(d$mean_depth_m, s$volume_m3 / s$area_m2)
+  expect_equal(d$runoff_mm, s$volume_m3 / 2000)
+  expect_equal(d$fill_m3, embankment(m, d$level_m)$fill_m3)
+  expect_equal(nrow(compare_depths(m, n = 5)), 5)
+  expect_error(compare_depths(m, 1000), "must not exceed")
+  f <- open_pdf()
+  expect_invisible(plot(d, "us"))
+  grDevices::dev.off()
+  unlink(f)
+})
+
+test_that("the long section climbs a straight valley at the bed slope", {
+  b <- v_valley(2, 6, 0.05, 0.2)
+  m <- dam_model(b$dem, b$dam, b$upstream)
+  p <- valley_profile(m, b$level)
+  expect_equal(p$ground_m[1], m$base_m)
+  expect_equal(unname(coef(lm(ground_m ~ distance_m, p))[2]), 0.05, tolerance = 1e-6)
+  expect_gte(p$ground_m[nrow(p)], b$level)
+  expect_equal(max(p$distance_m), 6 / 0.05, tolerance = 0.05)
+  v <- example_valley()
+  m <- dam_model(v$dem, v$dam, v$upstream)
+  a <- valley_profile(m, 112)
+  expect_equal(valley_profile(m, 112, flow = flow_network(v$dem))$ground_m[1:20], a$ground_m[1:20])
+  expect_true(all(a$x >= 500430))
+})
+
+test_that("the long section runs the length of the pool behind diagonal dams", {
+  v <- example_valley()
+  s <- find_dam_sites(v$dem, volume = 200, unit = "acre-ft", max_length = 366, max_depth_m = 30, n = 6)
+  for (i in s$table$rank) {
+    m <- site_model(s, i)
+    p <- valley_profile(m)
+    xy <- terra::xyFromCell(v$dem, m$cell)
+    far <- max(sqrt((xy[, 1] - s$table$x[i])^2 + (xy[, 2] - s$table$y[i])^2))
+    expect_gt(max(p$distance_m), 0.9 * far)
+    # It starts beside the dam at about the lowest ground.
+    expect_lt(sqrt((p$x[1] - s$table$x[i])^2 + (p$y[1] - s$table$y[i])^2), 25)
+    expect_lt(p$ground_m[1] - m$base_m, 0.6)
+  }
+})
+
+test_that("affected land adds up for rasters and polygons", {
+  v <- example_valley()
+  m <- dam_model(v$dem, v$dam, v$upstream)
+  s <- stage_storage(m, 112)
+  land <- terra::rast(v$dem)
+  xy <- terra::xyFromCell(land, seq_len(terra::ncell(land)))
+  terra::values(land) <- ifelse(xy[, 2] > 4000700, 2, 7)
+  a <- flooded_land(m, 112, land)
+  expect_equal(sum(a$area_m2), s$area_m2)
+  expect_setequal(a$class, c("2", "7"))
+  levels(land) <- data.frame(id = c(2, 7), use = c("forest", "pasture"))
+  expect_equal(flooded_land(m, 112, land)$class, c("forest", "pasture")[match(a$class, c("2", "7"))])
+  half <- terra::vect("POLYGON ((500000 4000700, 501800 4000700, 501800 4001080, 500000 4001080, 500000 4000700))",
+                      crs = terra::crs(v$dem))
+  half$kind <- "forest"
+  b <- flooded_land(m, 112, half)
+  expect_equal(b$area_m2[b$class == "forest"], a$area_m2[a$class == "2"])
+  expect_equal(sum(b$share), 1)
+  expect_error(flooded_land(m, 112, half, field = "none"), "column")
+})

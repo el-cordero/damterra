@@ -1,0 +1,228 @@
+<section id="guide_start">
+<h3>Getting started</h3>
+<p>damterra studio places a dam on an elevation model, computes the reservoir behind it, and measures the dam itself. It is a screening tool: it compares sites and options before engineering design begins.</p>
+<ol>
+<li>Open the <b>Terrain</b> panel and load a bare-earth elevation model. The application starts with a synthetic example valley, so every step can be tried first.</li>
+<li>Select <b>Draw alignment</b> above the map. Select one abutment, then the other, and double-click to finish. The reservoir appears at once.</li>
+<li>On the <b>Dam</b> panel, choose the dam type and set its dimensions.</li>
+<li>On the <b>Storage</b> panel, enter the volumes the reservoir must hold. Select one to set the water level.</li>
+<li>Select <b>Copy</b> at the top of the panel to try a variation as a new scenario. Compare scenarios on the <b>Scenarios</b> panel.</li>
+<li>Select <b>Create report</b>, or download GIS layers and tables from the <b>Outputs</b> panel.</li>
+</ol>
+<p>Scenarios last until the application is closed. Save them to a file on the Scenarios panel to continue later.</p>
+</section>
+
+<section id="guide_map">
+<h3>Map controls and shortcuts</h3>
+<table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Draw alignment</td><td>Starts a new axis. Each selection adds a vertex. Double-click or press <kbd>Enter</kbd> to finish. <kbd>Backspace</kbd> removes the last vertex and <kbd>Esc</kbd> cancels. The new axis replaces the one in the active scenario.</td></tr>
+<tr><td>Add vertex</td><td>Each selection inserts a vertex into the nearest stretch of the axis, or lengthens the axis when the point lies beyond an end. Press <kbd>Esc</kbd> or select the button again to finish.</td></tr>
+<tr><td>Delete vertex</td><td>Each vertex you select is removed.</td></tr>
+<tr><td>Undo, Redo</td><td>Steps back and forward through changes to alignments, culverts, dam sections and the list of scenarios. Up to 60 steps are kept.</td></tr>
+<tr><td>Reverse upstream side</td><td>Moves the reservoir to the other side of the axis. Barbs on the axis point upstream.</td></tr>
+<tr><td>Extend to abutments</td><td>Lengthens both ends in the same direction until they reach higher ground.</td></tr>
+<tr><td>All scenarios</td><td>Shows or hides the other scenarios. Select one on the map to make it active.</td></tr>
+</table>
+<table>
+<tr><th>Shortcut</th><th>Action</th></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo (<kbd>Cmd</kbd> + <kbd>Z</kbd> on a Mac)</td></tr>
+<tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>Redo</td></tr>
+<tr><td><kbd>Delete</kbd> or <kbd>Backspace</kbd></td><td>Delete the selected vertex</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Leave a drawing or editing tool, or clear the selection</td></tr>
+<tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Raise or lower the water level when its label in the section is selected. Hold <kbd>Shift</kbd> for larger steps. <kbd>Home</kbd> and <kbd>End</kbd> go to the lowest and highest level.</td></tr>
+</table>
+</section>
+
+<section id="guide_terrain">
+<h3>Terrain and reference data</h3>
+<h4>Elevation model</h4>
+<p>Load a GeoTIFF, IMG or ASCII grid with a coordinate system. Use bare-earth data that extends beyond the reservoir on all sides, with natural depressions left in. Set the vertical units first if they are feet. Data in longitude and latitude are converted to the local UTM zone. Files are read on this computer and are not uploaded.</p>
+<p>Models over 20 million cells must be reduced: zoom to the study area and select <b>Clip to map extent</b>. Scenarios are kept when terrain is clipped or replaced by other data for the same area.</p>
+<h4>Reference layers</h4>
+<p>Add boundaries, buildings, roads or land use as GeoPackage, GeoJSON, KML or zipped shapefile. A polygon layer can also serve as a land classification. The Storage panel then lists the area of each class that the reservoir floods, and the Screening panel can restrict classes or exclude areas.</p>
+<h4>Basemap and terrain shading</h4>
+<p>Choose aerial imagery or a street map as the basemap. Shading from the elevation model lies above the basemap, so it is reduced automatically when a basemap is chosen. Adjust it with <b>Terrain shading</b>. Basemaps need an internet connection, and their provider can identify the area in view.</p>
+<h4>Contours</h4>
+<p>Contours are derived from the elevation model and stay visible with or without shading.</p>
+<ul>
+<li><b>Interval</b> is chosen from the relief, or can be set. Every fifth contour is an index contour, drawn heavier and labelled.</li>
+<li><b>Colour</b>: Automatic draws yellow lines with a dark outline on aerial imagery and brown lines on shaded terrain. Choose white with an outline if yellow is hard to see over dry grass or bare soil.</li>
+<li><b>Line weight</b> scales all contours.</li>
+</ul>
+</section>
+
+<section id="guide_dam">
+<h3>Alignment and vertices</h3>
+<p>The dam axis is a line from abutment to abutment with any number of bends. Numbered circles are its vertices.</p>
+<svg viewBox="0 0 640 150" role="img" aria-label="An axis with three numbered vertices and a small handle between each pair">
+<path d="M90 110L300 52L540 104" fill="none" stroke="#fff" stroke-width="8"/><path d="M90 110L300 52L540 104" fill="none" stroke="#d2450e" stroke-width="4"/>
+<g fill="#fff" stroke="#d2450e" stroke-width="2.5"><circle cx="90" cy="110" r="11"/><circle cx="300" cy="52" r="11"/><circle cx="540" cy="104" r="11"/></g>
+<g fill="#f6d9cd" stroke="#d2450e" stroke-width="2"><circle cx="195" cy="81" r="6"/><circle cx="420" cy="78" r="6"/></g>
+<g text-anchor="middle"><text class="name" x="90" y="114.5">1</text><text class="name" x="300" y="56.5">2</text><text class="name" x="540" y="108.5">3</text>
+<text x="300" y="26">Vertex: drag to move, right-click to delete</text><text x="195" y="136">Midpoint: drag or select to add a vertex</text></g>
+</svg>
+<table>
+<tr><th>To</th><th>On the map</th><th>In the vertex table</th></tr>
+<tr><td>Move a vertex</td><td>Drag it</td><td>Type a new easting or northing</td></tr>
+<tr><td>Add a vertex</td><td>Drag or select a midpoint, or use Add vertex</td><td>Select + to insert one after that row</td></tr>
+<tr><td>Delete a vertex</td><td>Select it and press <kbd>Delete</kbd>, right-click it, or use Delete vertex</td><td>Select &times;</td></tr>
+<tr><td>Lengthen the axis</td><td>Use Add vertex beyond an end, or Extend to abutments</td><td>Edit the end coordinates</td></tr>
+<tr><td>Enter surveyed points</td><td></td><td>Open Enter coordinates as text, and give one easting and northing per line</td></tr>
+<tr><td>Remove the dam</td><td></td><td>Select Delete dam</td></tr>
+</table>
+<p>Coordinates are in the coordinate system of the elevation model. An axis needs at least two vertices. Undo reverses any of these changes.</p>
+<h4>Highest usable level</h4>
+<p>The panel gives the maximum water surface for the alignment and what limits it: the lower abutment, flow around an abutment, or the edge of the elevation data. In the last case the true capacity is unknown, and terrain covering a larger area is needed.</p>
+<h4>Culverts</h4>
+<p>Roads and railways appear in elevation data as solid barriers, because culverts beneath them cannot be seen from above. The reservoir then stops at the road until it overtops it. Use <b>Draw culvert</b> for known crossings, or <b>Detect candidates</b> to list likely ones. Many candidates are natural depressions, so verify each one.</p>
+</section>
+
+<section id="guide_types">
+<h3>Dam types and dimensions</h3>
+<svg viewBox="0 0 640 190" role="img" aria-label="Sections of an embankment, a wall and a sheet pile wall">
+<rect x="0" y="118" width="640" height="44" fill="#e6e1d6"/>
+<g fill="#cfe4ef"><path d="M120.5 52H205V118H167Z"/><path d="M328 52H415V118H328Z"/><path d="M541 52H640V118H541Z"/></g>
+<g stroke="#0b5f8a" stroke-width="2"><path d="M120.5 52H205M328 52H415M541 52H640"/></g>
+<g fill="#f2c9b8" stroke="#d2450e" stroke-width="1.75"><path d="M20 118L92 40H112L167 118Z"/><path d="M276 118L310 40H328V118Z"/><path d="M276 118H328V138H276Z" stroke-dasharray="4 3"/></g>
+<rect x="536" y="40" width="5" height="112" fill="#d2450e"/>
+<g text-anchor="middle"><text class="name" x="96" y="20">Embankment</text><text class="name" x="312" y="20">Wall</text><text class="name" x="538" y="20">Sheet pile</text>
+<text x="96" y="180">Crest width, two side slopes</text><text x="312" y="180">Top thickness, two faces, foundation</text><text x="538" y="180">Thickness, penetration</text></g>
+</svg>
+<table>
+<tr><th>Type</th><th>Shape</th><th>Quantity reported</th></tr>
+<tr><td>Embankment</td><td>Earth or rock fill with a crest and sloping faces</td><td>Fill volume above ground, footprint, and stripping volume if a depth is given</td></tr>
+<tr><td>Wall</td><td>Concrete, masonry or similar. Either face can be vertical or sloping</td><td>Wall volume above ground, footprint and foundation volume</td></tr>
+<tr><td>Sheet pile</td><td>A thin vertical wall driven into the ground</td><td>Sheet area from the crest to the tip, and the exposed face area</td></tr>
+</table>
+<table>
+<tr><th>Dimension</th><th>Meaning</th></tr>
+<tr><td>Crest</td><td><b>Freeboard above water</b> keeps the crest a set height above the water surface, so the dam grows with the water level. <b>Fixed elevation</b> holds the crest in place, for an existing or already designed dam. A warning appears if the water rises above it.</td></tr>
+<tr><td>Crest width, top thickness, thickness</td><td>Width at the top, measured across the axis. Sheet thickness is in inches or millimetres.</td></tr>
+<tr><td>Upstream and downstream slope</td><td>Horizontal distance per unit of height. 3 means 3:1. Use 0 for a vertical face.</td></tr>
+<tr><td>Stripping depth, foundation depth, penetration</td><td>Depth of the structure below the ground surface.</td></tr>
+</table>
+<p>The figure on the panel shows the section at the highest point of the dam, at true scale. The dock below the map shows the same dam in the valley, with the vertical scale exaggerated. The shaded area along the axis on the map is the ground the dam covers.</p>
+<p>The starting dimensions are screening assumptions, not recommendations. Slopes depend on fill and foundation, wall sections on stability, sheet penetration on soil and bending, and freeboard on waves, settlement and the spillway design flood.</p>
+</section>
+
+<section id="guide_storage">
+<h3>Storage requirement</h3>
+<p>Enter one requirement per line as a label, a comma and a value, for example <code>10-year, 65</code>.</p>
+<ul>
+<li><b>Specified volumes</b> are stored as given.</li>
+<li><b>Design storms</b> convert rainfall depth to runoff: drainage area &times; rainfall depth &times; runoff coefficient, less any storage already available. The drainage area is traced from the terrain for each alignment, or can be entered.</li>
+</ul>
+<p>The table lists the water level, depth and reservoir area for each requirement. Select a row to set the water level. All scenarios share the same requirements, and each scenario keeps its own choice of level.</p>
+<p>The level can also be set by dragging the blue line in the section below the map.</p>
+</section>
+
+<section id="guide_results">
+<h3>Reading the results below the map</h3>
+<table>
+<tr><th>Figure</th><th>Meaning</th></tr>
+<tr><td>Water surface elevation</td><td>Level of the reservoir in the vertical datum of the elevation model</td></tr>
+<tr><td>Depth at dam</td><td>Water surface less the lowest ground on the upstream side of the axis</td></tr>
+<tr><td>Storage</td><td>Volume between the ground and the water surface, measured to the axis</td></tr>
+<tr><td>Net storage : fill</td><td>Storage less the space taken by the upstream half of the dam, divided by the volume of the dam. Higher is more economical.</td></tr>
+</table>
+<p><b>Cross-section</b> shows the valley along the axis with the crest and the water. A dashed line below ground marks the foundation or the sheet tip. <b>Long section</b> follows the main stream from the dam to the head of the reservoir. The curve on the right gives storage for every water level, with the requirements marked on it.</p>
+</section>
+
+<section id="guide_sites">
+<h3>Site screening</h3>
+<p>Screening tries straight alignments across every stream at regular spacing and in several directions, solves each for the requirement, and ranks those that satisfy the constraints. Large terrain is screened on a coarser copy first, and the best sites are solved again at full resolution.</p>
+<ul>
+<li>Set the maximum dam length and water depth. Limit the drainage area to leave out side valleys or large rivers.</li>
+<li><b>Exclusion zone</b> names a polygon layer that must stay dry. <b>Restricted land classes</b> limits the flooded area of each class.</li>
+<li><b>Criterion</b> decides the ranking. An asterisk marks sites that no other listed site beats on depth, length and reservoir area together.</li>
+<li>With <b>Show all evaluated crossings</b>, each rejected crossing gives its reason.</li>
+</ul>
+<p>Select a site to load its alignment into the active scenario. To keep several sites, start a new scenario before selecting the next one.</p>
+</section>
+
+<section id="guide_range">
+<h3>Uncertainty analysis</h3>
+<p>Monte Carlo simulation shows how far the required water depth could be off because of errors in the terrain, the position of the dam and the required volume. Each source is simulated alone and then all together, which shows where better data would help most.</p>
+<ul>
+<li><b>Elevation, RMSEz</b> is the vertical accuracy published with the elevation data.</li>
+<li><b>Correlation length</b> is the distance over which elevation errors are related. Longer distances give wider ranges.</li>
+<li><b>Required volume</b> is one standard deviation as a percentage.</li>
+</ul>
+<p>The result covers only the errors you enter. It does not cover missing culverts, wrong units or terrain that ends too early.</p>
+</section>
+
+<section id="guide_compare">
+<h3>Scenarios</h3>
+<p>A scenario holds one dam: its alignment, culverts, type, dimensions and water level. The bar at the top of the panel names the active scenario, and everything on the other panels applies to it. Terrain, storage requirements and constraints are shared.</p>
+<h4>Copy and adjust</h4>
+<ol>
+<li>Select <b>Copy</b>. The copy opens at once, on top of the original.</li>
+<li>Change the copy: move vertices, choose another dam type or set another level. The original stays as it was.</li>
+<li>Rename it on the Scenarios panel by typing in its name.</li>
+</ol>
+<h4>See all dams on the map</h4>
+<p>Select <b>All scenarios</b> above the map. Each scenario has its own colour and name. Clear its check box on the Scenarios panel to leave one off the map, and clear <b>Include their reservoirs</b> to show only the dams. Select a dam on the map to make it active.</p>
+<h4>Compare</h4>
+<p>The comparison lists every scenario at its own water level. Under <b>Compare at</b>, choose a requirement to compare all scenarios storing the same volume, which is usually the fairer comparison.</p>
+<h4>Save and open</h4>
+<p><b>Save scenarios</b> writes a text file (JSON) with all scenarios and requirements. The elevation model is not included, so load it first when opening the file. Opened scenarios are added to those already present, and coordinates are converted if the coordinate system differs.</p>
+</section>
+
+<section id="guide_export">
+<h3>Outputs</h3>
+<table>
+<tr><th>Output</th><th>Contents</th></tr>
+<tr><td>Site report</td><td>A formatted page on the active scenario: key figures, site plan, sections, storage relation, quantities, assumptions and limitations. Screening, uncertainty and affected land are included if they have been run, and a comparison if there are several scenarios. Print it from the browser to make a PDF.</td></tr>
+<tr><td>GIS layers</td><td>GeoPackage with the axis, footprint, reservoir, drainage area, ranked sites, and the axes and reservoirs of all scenarios</td></tr>
+<tr><td>Water depth</td><td>GeoTIFF of depth in metres at the current level</td></tr>
+<tr><td>Tables</td><td>CSV files in metric and US units: requirements, elevation-area-storage relation with dam quantities, and scenario comparison</td></tr>
+<tr><td>Site plan</td><td>Map image of the active scenario</td></tr>
+<tr><td>R script</td><td>Code that repeats the analysis with the damterra package, including all scenarios</td></tr>
+</table>
+</section>
+
+<section id="guide_methods">
+<h3>Methods</h3>
+<ul>
+<li><b>Reservoir.</b> The axis cuts the links between neighbouring cells, so the ground under it is kept. Water rises from the lowest upstream cell and spreads through connected cells only. Storage is exact for the elevation grid as supplied, at every level.</li>
+<li><b>Dam quantities.</b> The section is placed along the axis on interpolated ground and measured on a grid finer than the terrain. If the drawn axis ends below the crest, it is lengthened in the same direction until it meets the ground.</li>
+<li><b>Drainage area.</b> Flow is routed to the steepest neighbour after joining depressions across their lowest outlets. WhiteboxTools can be selected if it is installed.</li>
+<li><b>Storms.</b> Runoff is a volume, with no timing or routing.</li>
+</ul>
+<p>The package documentation compares results with exact solutions, with 106 published test dams from the LOCASIN study and with WhiteboxTools. Results have not been compared with a surveyed reservoir.</p>
+<h4>Limits of use</h4>
+<p>Results are level-pool screening estimates. Inflow and outflow, spillway capacity, seepage, foundation conditions, stability, sediment, dam-breach hazard and permits are outside the scope. A design needs site investigation and a qualified engineer.</p>
+</section>
+
+<section id="guide_terms">
+<h3>Terms</h3>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Abutment</td><td>Valley side against which the dam ends</td></tr>
+<tr><td>Axis, alignment</td><td>Line of the dam in plan, along the middle of its crest</td></tr>
+<tr><td>Crest</td><td>Top of the dam</td></tr>
+<tr><td>Freeboard</td><td>Height of the crest above the water surface</td></tr>
+<tr><td>Footprint</td><td>Ground covered by the dam</td></tr>
+<tr><td>Net storage</td><td>Storage less the space taken by the dam itself</td></tr>
+<tr><td>Penetration</td><td>Length of a sheet pile below the ground</td></tr>
+<tr><td>Mean depth</td><td>Storage divided by reservoir area. Shallow reservoirs lose more to evaporation and need more land.</td></tr>
+</table>
+</section>
+
+<section id="guide_trouble">
+<h3>Troubleshooting</h3>
+<table>
+<tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>No reservoir forms on this side of the alignment</td><td>Reverse the upstream side, or extend the axis so that both ends stand on higher ground.</td></tr>
+<tr><td>This alignment cannot store the requirement</td><td>Select Extend to abutments, move the dam to a narrower or deeper place, or run a screening.</td></tr>
+<tr><td>The reservoir stops at a road</td><td>Add a culvert on the Dam panel.</td></tr>
+<tr><td>Limited by the extent of the elevation data</td><td>Load terrain that covers a larger area.</td></tr>
+<tr><td>The crest does not meet ground at both abutments</td><td>Extend the axis, or lower the crest. Quantities are understated until it does.</td></tr>
+<tr><td>Imagery does not appear</td><td>Check the internet connection, and lower Terrain shading on the Terrain panel.</td></tr>
+<tr><td>Contours are hard to see</td><td>Raise Line weight, or choose the white or yellow outlined colour on the Terrain panel.</td></tr>
+<tr><td>Depths look wrong by a factor of about three</td><td>Check the vertical units on the Terrain panel.</td></tr>
+<tr><td>A scenario shows dashes in the comparison</td><td>The note under the table gives the reason, for example that it lies outside the loaded terrain.</td></tr>
+<tr><td>Calculations are slow</td><td>Clip the terrain to the study area. Turn off Include their reservoirs when many scenarios are shown.</td></tr>
+</table>
+</section>

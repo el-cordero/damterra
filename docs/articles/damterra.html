@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-repository="https://github.com/el-cordero/damterra">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screening a dam site with damterra | damterra</title>
+<meta name="description" content="Guide to a complete screening analysis of a dam site with the R package damterra.">
+<meta property="og:title" content="Screening a dam site with damterra | damterra"><meta property="og:description" content="Guide to a complete screening analysis of a dam site with the R package damterra."><meta property="og:type" content="website"><meta property="og:image" content="https://el-cordero.github.io/damterra/assets/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="mark" href="../index.html"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M0 7H17L9 20H0Z" fill="light-dark(#0b5f8a,#74c0e4)"/><path d="M14 2H20L33 20H3Z" fill="light-dark(#d2450e,#f47a48)"/></svg>damterra</a>
+  <nav aria-label="Main"><a href="../articles/damterra.html" aria-current="page">Guide</a><a href="../reference/index.html">Reference</a><a href="../articles/accuracy.html">Verification</a><a href="../user-guide.html">Application</a><a href="../news.html">Changes</a><a href="https://github.com/el-cordero/damterra">GitHub</a></nav>
+  <button class="find" type="button" aria-label="Search the documentation"><svg viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 4.5 4.5"/></svg><span>Search</span><kbd>/</kbd></button>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+</div></header>
+<main id="main">
+<div class="wrap doc"><aside class="side"><details open><summary>Contents</summary><ul><li><a href="#define-the-dam-axis">Define the dam axis</a></li><li><a href="#establish-the-storage-requirement">Establish the storage requirement</a></li><li><a href="#solve-for-the-water-level">Solve for the water level</a></li><li><a href="#choose-a-dam-type-and-measure-it">Choose a dam type and measure it</a></li><li><a href="#compare-dams">Compare dams</a></li><li><a href="#screen-for-alternative-sites">Screen for alternative sites</a></li><li><a href="#quantify-uncertainty">Quantify uncertainty</a></li><li><a href="#account-for-culverts">Account for culverts</a></li><li><a href="#remove-an-existing-dam">Remove an existing dam</a></li><li><a href="#produce-a-report">Produce a report</a></li><li><a href="#use-whiteboxtools-as-an-alternative-engine">Use WhiteboxTools as an alternative engine</a></li><li><a href="#scope">Scope</a></li></ul></details></aside><article class="text"><h1>Screening a dam site with damterra</h1><p class="lead">From an elevation model to a site report</p><p>This guide works through a complete screening analysis: defining a dam axis, sizing the reservoir for design storms, estimating embankment quantities, comparing alternative sites, quantifying uncertainty and producing a report. It uses a synthetic valley, so every command can be run as written.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>library</span>(damterra)
+v &lt;- <a href="../reference/example_valley.html">example_valley</a>()</code></pre></div>
+<p><code>v$dem</code> is the elevation model, <code>v$dam</code> the two abutments of the dam axis, and <code>v$upstream</code> a point on the upstream side. For a project site, supply a projected raster and coordinates in the same system, or line and point layers read with 'terra' or 'sf'.</p>
+<h2 id="define-the-dam-axis">Define the dam axis</h2>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>m &lt;- <a href="../reference/dam_model.html">dam_model</a>(v$dem, v$dam, v$upstream, z_unit = <span class=s>"m"</span>)
+m</code></pre></div>
+<pre class="out"><code>&lt;dam_model&gt;
+  Dam axis:                 330.0 m (1,082.7 ft)
+  Lowest ground at axis:    100.3 m (329.0 ft)
+  Maximum water surface:    116.9 m (383.6 ft), limited by lower dam end
+  Maximum depth at dam:     16.6 m (54.6 ft)
+  Reservoir area:           10.22 ha (25.27 acres)
+  Storage:                  569,883 m3 (462.0 acre-ft)</code></pre>
+<p>The maximum water surface is the level at which water would first escape. Here it is governed by the lower abutment, so a longer axis would increase capacity. <a href="../reference/extend_dam.html"><code>extend_dam()</code></a> lengthens an axis to a given crest elevation. An axis with more than two points has bends. If <code>upstream</code> is omitted, the side with the higher valley floor is used.</p>
+<h2 id="establish-the-storage-requirement">Establish the storage requirement</h2>
+<p>Runoff volume depends on the area draining to the dam, which changes with its position.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>a &lt;- <a href="../reference/dam_catchment.html">dam_catchment</a>(m)</code></pre></div>
+<pre class="out message"><code>Warning: The drainage area reaches the edge of `dem`, so it is a minimum. Use an elevation model that covers the whole catchment.</code></pre>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>a</code></pre></div>
+<pre class="out"><code>&lt;dam_catchment&gt;
+  Area:   121.96 ha (301.38 acres), at least
+  Engine: native</code></pre>
+<p>The warning is significant: the elevation model does not extend to the drainage divide, so the area is a minimum. Project work needs data that cover the full drainage area.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>storm &lt;- <a href="../reference/storm_runoff.html">storm_runoff</a>(a$area_m2, rain = <span class=k>c</span>(<span class=n>2</span>, <span class=n>4</span>, <span class=n>6</span>), coefficient = <span class=n>0.5</span>,
+                      area_unit = <span class=s>"m2"</span>, rain_unit = <span class=s>"in"</span>, volume_unit = <span class=s>"acre-ft"</span>)
+storm[<span class=k>c</span>(<span class=s>"rain"</span>, <span class=s>"runoff"</span>, <span class=s>"required"</span>)]</code></pre></div>
+<pre class="out"><code>  rain   runoff required
+1    2 25.11466 25.11466
+2    4 50.22932 50.22932
+3    6 75.34398 75.34398</code></pre>
+<h2 id="solve-for-the-water-level">Solve for the water level</h2>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>need &lt;- <a href="../reference/stage_for_volume.html">stage_for_volume</a>(m, storm$required, unit = <span class=s>"acre-ft"</span>)
+<a href="../reference/us_units.html">us_units</a>(need, <span class=s>"acre-ft"</span>)</code></pre></div>
+<pre class="out"><code>    volume    unit status level_ft depth_ft wet_length_ft area_acre
+1 25.11466 acre-ft     ok 348.3435 19.36546      344.4882  3.428587
+2 50.22932 acre-ft     ok 354.1391 25.16099      442.9134  5.337476
+3 75.34398 acre-ft     ok 358.2044 29.22629      508.5302  7.073392
+  volume_acreft short_acreft
+1      25.11466            0
+2      50.22932            0
+3      75.34398            0</code></pre>
+<p><code>depth_ft</code> is the water depth at the dam. If an alignment cannot store a volume, <code>status</code> gives the reason and the last column the shortfall.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>level &lt;- need$level_m[<span class=n>3</span>]
+<span class=k>plot</span>(m, level, units = <span class=s>"us"</span>)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-unnamed-chunk-6-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="598"></figure>
+<h2 id="choose-a-dam-type-and-measure-it">Choose a dam type and measure it</h2>
+<p><a href="../reference/embankment.html"><code>embankment()</code></a> builds the dam along the axis on the actual ground surface and measures it. <a href="../reference/dam_design.html"><code>dam_design()</code></a> sets the type and its dimensions. An embankment has a crest width and two side slopes, a wall has a thickness, two faces and a foundation depth, and a sheet pile wall has a thickness and a penetration depth. The defaults are screening assumptions, not design recommendations.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>design &lt;- <a href="../reference/dam_design.html">dam_design</a>(freeboard_m = <span class=n>1</span>, crest_width_m = <span class=n>3</span>, slope_up = <span class=n>3</span>, slope_down = <span class=n>2.5</span>)
+e &lt;- <a href="../reference/us_units.html">us_units</a>(<a href="../reference/embankment.html">embankment</a>(m, level, design), <span class=s>"acre-ft"</span>)
+e[<span class=k>c</span>(<span class=s>"crest_ft"</span>, <span class=s>"height_ft"</span>, <span class=s>"crest_length_ft"</span>, <span class=s>"fill_yd3"</span>, <span class=s>"net_storage_acreft"</span>, <span class=s>"storage_ratio"</span>)]</code></pre></div>
+<pre class="out"><code>  crest_ft height_ft crest_length_ft fill_yd3 net_storage_acreft storage_ratio
+1 361.4852  32.43083        558.0112 27998.55            67.0029      3.860844</code></pre>
+<p><code>storage_ratio</code> is net storage per unit of fill. Net storage deducts the space taken up by the upstream face.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>plot</span>(m, level, type = <span class=s>"section"</span>, design = design, units = <span class=s>"us"</span>)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-unnamed-chunk-8-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="442"></figure>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>plot</span>(m, level, type = <span class=s>"profile"</span>, design = design, units = <span class=s>"us"</span>)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-unnamed-chunk-8-2.png" loading="lazy" alt="Figure produced by the code above" width="962" height="442"></figure>
+<p>The same axis as a wall and as a sheet pile wall:</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>types &lt;- <span class=k>list</span>(Embankment = design, Wall = <a href="../reference/dam_design.html">dam_design</a>(type = <span class=s>"wall"</span>),
+              `Sheet pile` = <a href="../reference/dam_design.html">dam_design</a>(type = <span class=s>"sheet"</span>, embedment_m = <span class=n>5</span>))
+q &lt;- <span class=k>do.call</span>(rbind, <span class=k>lapply</span>(types, function(d) <a href="../reference/us_units.html">us_units</a>(<a href="../reference/embankment.html">embankment</a>(m, level, d), <span class=s>"acre-ft"</span>)))
+q[<span class=k>c</span>(<span class=s>"height_ft"</span>, <span class=s>"fill_yd3"</span>, <span class=s>"foundation_yd3"</span>, <span class=s>"sheet_ft2"</span>, <span class=s>"net_storage_acreft"</span>)]</code></pre></div>
+<pre class="out"><code>           height_ft    fill_yd3 foundation_yd3 sheet_ft2 net_storage_acreft
+Embankment  32.43083 27998.54662        0.00000        NA           67.00290
+Wall        32.43083  5184.65907     1277.67921        NA           74.94721
+Sheet pile  32.43083    12.20883       11.12293  19201.11           75.34086</code></pre>
+<p>A crest normally follows the water level at a set freeboard. Use <code>crest_m</code> for a crest at a fixed elevation, for example for an existing dam. <a href="../reference/dam_footprint.html"><code>dam_footprint()</code></a> gives the ground covered as a polygon.</p>
+<p><a href="../reference/compare_depths.html"><code>compare_depths()</code></a> repeats the calculation over a range of depths, which shows whether a higher dam at the same site is a better investment.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>d &lt;- <a href="../reference/compare_depths.html">compare_depths</a>(m, design = design, catchment_m2 = a$area_m2)
+<span class=k>plot</span>(d, <span class=s>"us"</span>)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-unnamed-chunk-10-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="650"></figure>
+<p>Faces with benches or steps are given as points, measured out and down from the edge of the crest.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>benched &lt;- <a href="../reference/dam_design.html">dam_design</a>(slope_up = <span class=n>2.5</span>, slope_down = <span class=n>2</span>, face_down = <span class=k>rbind</span>(<span class=k>c</span>(<span class=n>8</span>, <span class=n>4</span>), <span class=k>c</span>(<span class=n>12</span>, <span class=n>4</span>)))
+<a href="../reference/embankment.html">embankment</a>(m, <span class=n>112</span>, benched)[<span class=k>c</span>(<span class=s>"crest_m"</span>, <span class=s>"fill_m3"</span>, <span class=s>"footprint_m2"</span>)]</code></pre></div>
+<pre class="out"><code>  crest_m  fill_m3 footprint_m2
+1     113 38250.28         7912</code></pre>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>plot</span>(m, <span class=n>112</span>, type = <span class=s>"profile"</span>, design = benched)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-benches-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="442"></figure>
+<h2 id="compare-dams">Compare dams</h2>
+<p><a href="../reference/compare_dams.html"><code>compare_dams()</code></a> sets several dams side by side. They can differ in alignment, bends, type and water level. Here each must store the same volume.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>bent &lt;- <a href="../reference/dam_model.html">dam_model</a>(v$dem, <span class=k>rbind</span>(v$dam[<span class=n>1</span>, ], <span class=k>c</span>(<span class=n>500380</span>, <span class=n>4000640</span>), v$dam[<span class=n>2</span>, ]), v$upstream)
+d &lt;- <a href="../reference/compare_dams.html">compare_dams</a>(<span class=k>list</span>(Straight = m, Bent = bent, `Bent wall` = bent), volume = <span class=n>200</span>, unit = <span class=s>"acre-ft"</span>,
+                  design = <span class=k>list</span>(design, design, <a href="../reference/dam_design.html">dam_design</a>(type = <span class=s>"wall"</span>)))
+<a href="../reference/us_units.html">us_units</a>(d, <span class=s>"acre-ft"</span>)[<span class=k>c</span>(<span class=s>"name"</span>, <span class=s>"type"</span>, <span class=s>"depth_ft"</span>, <span class=s>"crest_length_ft"</span>, <span class=s>"fill_yd3"</span>, <span class=s>"storage_ratio"</span>)]</code></pre></div>
+<pre class="out"><code>       name       type depth_ft crest_length_ft fill_yd3 storage_ratio
+1  Straight embankment 41.26831        695.8890 64970.95      4.467196
+2      Bent embankment 42.39411        722.6787 62744.20      4.660202
+3 Bent wall       wall 42.39411        722.6787 10995.79     29.224250</code></pre>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>plot</span>(d, <span class=s>"us"</span>)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-unnamed-chunk-11-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="598"></figure>
+<h2 id="screen-for-alternative-sites">Screen for alternative sites</h2>
+<p><a href="../reference/find_dam_sites.html"><code>find_dam_sites()</code></a> evaluates alignments along the stream network and ranks those that satisfy the requirement. Use <code>runoff</code> in place of <code>volume</code> to size each site for its own drainage area.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>s &lt;- <a href="../reference/find_dam_sites.html">find_dam_sites</a>(v$dem, volume = <span class=n>150</span>, unit = <span class=s>"acre-ft"</span>, max_length = <span class=n>350</span>, n = <span class=n>5</span>,
+                    spacing = <span class=n>50</span>, design = design, overlap = <span class=n>FALSE</span>)
+s</code></pre></div>
+<pre class="out"><code>&lt;dam_sites&gt; 4 sites selected from 77 crossings evaluated
+ rank storage_m3 depth_m length_m area_m2 fill_m3 storage_ratio nondominated
+    1     185022    11.2    122.5   46450   26931           6.4         TRUE
+    2     185022    11.1    175.0   47225   28697           5.9         TRUE
+    3     185022     9.8    267.5   44900   45962           3.5         TRUE
+    4     185022    10.7    255.0   43375   54449           2.9         TRUE</code></pre>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>plot</span>(s, <span class=s>"crossings"</span>)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-unnamed-chunk-13-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="494"></figure>
+<p>The figure records why each crossing was accepted or rejected, which makes the screening traceable. Further controls:</p>
+<ul>
+<li><code>volume = c(min, max)</code> accepts a range and selects the best depth at each crossing.</li>
+<li><code>rank_by</code> takes one criterion, several, or named weights for a weighted score.</li>
+<li><code>land</code>, <code>land_limits</code>, <code>suited</code> and <code>unsuited</code> bring in land use, habitat or ownership.</li>
+<li><code>avoid</code> and <code>within</code> restrict the search area.</li>
+</ul>
+<p>Open a ranked site with <a href="../reference/site_model.html"><code>site_model()</code></a> and apply any function in this guide to it.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>best &lt;- <a href="../reference/site_model.html">site_model</a>(s, <span class=n>1</span>)
+<a href="../reference/us_units.html">us_units</a>(<a href="../reference/stage_for_volume.html">stage_for_volume</a>(best, <span class=n>150</span>, <span class=s>"acre-ft"</span>), <span class=s>"acre-ft"</span>)</code></pre></div>
+<pre class="out"><code>  volume    unit status level_ft depth_ft wet_length_ft area_acre volume_acreft
+1    150 acre-ft     ok 366.4039 36.71296      386.9274  11.47804           150
+  short_acreft
+1            0</code></pre>
+<h2 id="quantify-uncertainty">Quantify uncertainty</h2>
+<p><a href="../reference/dam_uncertainty.html"><code>dam_uncertainty()</code></a> runs a Monte Carlo simulation with errors in terrain elevation, dam alignment and required volume.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>set.seed</span>(<span class=n>1</span>)
+u &lt;- <a href="../reference/dam_uncertainty.html">dam_uncertainty</a>(best, <span class=n>150</span>, <span class=s>"acre-ft"</span>, terrain_sd_m = <span class=n>0.3</span>, volume_cv = <span class=n>0.15</span>, runs = <span class=n>40</span>)
+<span class=k>plot</span>(u, <span class=s>"ft"</span>)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-unnamed-chunk-15-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="390"></figure>
+<p>In this example the required volume dominates. Refining the hydrology would reduce uncertainty more than a more accurate survey.</p>
+<h2 id="account-for-culverts">Account for culverts</h2>
+<p>Elevation models show road and railway embankments as solid barriers, because culverts are not visible from above. The reservoir then ends at the road. <a href="../reference/suggest_culverts.html"><code>suggest_culverts()</code></a> identifies candidate crossings from depressions behind narrow ridges. Verify them against imagery before use.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>found &lt;- <a href="../reference/suggest_culverts.html">suggest_culverts</a>(dem)
+<a href="../reference/dam_model.html">dam_model</a>(dem, dam, upstream, culverts = found[<span class=n>1</span>])</code></pre></div>
+<h2 id="remove-an-existing-dam">Remove an existing dam</h2>
+<p>Recent terrain data show existing dams as part of the ground. <a href="../reference/undam.html"><code>undam()</code></a> takes a dam out, so that it can be analysed like a proposed one. Here a dam is first built into the example valley.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>away &lt;- <span class=k>abs</span>(terra::<span class=k>init</span>(v$dem, <span class=s>"x"</span>) - v$dam[<span class=n>1</span>, <span class=n>1</span>])
+lidar &lt;- <span class=k>max</span>(v$dem, <span class=n>114</span> - terra::<span class=k>clamp</span>(away - <span class=n>3</span>, lower = <span class=n>0</span>) / <span class=n>2.5</span>)
+
+x &lt;- <a href="../reference/undam.html">compare_undam</a>(lidar, v$dam)
+x</code></pre></div>
+<pre class="out"><code>Existing dam removed with 3 methods
+  method removed (m3) area (m2) deepest cut (m) lowest ground (m)
+   slope       41,790    12,550            11.0             103.1
+  valley       45,710    12,550            13.8             100.4
+ surface       49,316    12,550            12.2             101.8</code></pre>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>plot</span>(x)</code></pre></div>
+<figure class="shot"><img src="figures/damterra-undam-1.png" loading="lazy" alt="Figure produced by the code above" width="962" height="468"></figure>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>ground &lt;- <a href="../reference/undam.html">undam</a>(lidar, v$dam, method = <span class=s>"valley"</span>)
+<a href="../reference/stage_storage.html">stage_storage</a>(<a href="../reference/dam_model.html">dam_model</a>(ground, v$dam, v$upstream), <span class=n>112</span>)</code></pre></div>
+<pre class="out"><code>  level_m  depth_m wet_length_m area_m2 volume_m3
+1     112 11.63193          160   48675  198368.8</code></pre>
+<p>A dam often hides the old channel of the stream. If its course is known, for example from a map made before the dam was built, <a href="../reference/undam.html"><code>undam()</code></a> can cut it into the rebuilt ground:</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="../reference/undam.html">undam</a>(lidar, dam, method = <span class=s>"valley"</span>, stream = old_stream, stream_width_m = <span class=n>25</span>, stream_bed = <span class=k>c</span>(<span class=n>221.5</span>, <span class=n>219.8</span>))</code></pre></div>
+<p><a href="../reference/read_dam.html"><code>read_dam()</code></a> measures the section of the dam that was removed. Placed on the rebuilt ground, it shows how well the section represents the real dam. The dam can also be put back as it was, as a surface.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>section &lt;- <a href="../reference/read_dam.html">read_dam</a>(lidar, v$dam, v$upstream, ground = ground)
+section</code></pre></div>
+<pre class="out"><code>&lt;dam_design&gt; embankment: crest at 114 m, 5 m crest, shaped (3 points, mean 2.54:1) upstream, shaped (3 points, mean 2.54:1) downstream</code></pre>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>m &lt;- <a href="../reference/dam_model.html">dam_model</a>(ground, v$dam, v$upstream)
+<span class=k>rbind</span>(measured = <a href="../reference/embankment.html">embankment</a>(m, <span class=n>112</span>, section),
+      surface = <a href="../reference/embankment.html">embankment</a>(m, <span class=n>112</span>, <a href="../reference/dam_design.html">dam_design</a>(surface = lidar)))[<span class=k>c</span>(<span class=s>"crest_m"</span>, <span class=s>"fill_m3"</span>, <span class=s>"net_storage_m3"</span>)]</code></pre></div>
+<pre class="out"><code>         crest_m  fill_m3 net_storage_m3
+measured     114 45407.42       178085.9
+surface      114 45709.47       178860.3</code></pre>
+<p>The ground under a dam cannot be observed, so the spread between methods is worth reporting. If a map or survey from before construction exists, use it with <code>method = "survey"</code>.</p>
+<h2 id="produce-a-report">Produce a report</h2>
+<p><a href="../reference/dam_report.html"><code>dam_report()</code></a> writes a self-contained page with key figures, site plan, sections, storage relation, quantities, assumptions and limitations. Sections for drainage area, affected land, alternative sites and uncertainty are included when supplied. It prints to PDF from any browser.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><a href="../reference/dam_report.html">dam_report</a>(m, <span class=s>"site-report.html"</span>, volume = storm$required, unit = <span class=s>"acre-ft"</span>,
+           labels = <span class=k>c</span>(<span class=s>"2-inch storm"</span>, <span class=s>"4-inch storm"</span>, <span class=s>"6-inch storm"</span>), design = design,
+           catchment = a, sites = s, title = <span class=s>"Example valley"</span>, author = <span class=s>"Your name"</span>)</code></pre></div>
+<p>Results can also be written as GIS layers and tables.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code>terra::<span class=k>writeRaster</span>(<a href="../reference/pool_depth.html">pool_depth</a>(m, level), <span class=s>"water-depth-m.tif"</span>)
+terra::<span class=k>writeVector</span>(<a href="../reference/pool_depth.html">pool_outline</a>(m, level), <span class=s>"reservoir.gpkg"</span>)
+<span class=k>write.csv</span>(<a href="../reference/us_units.html">us_units</a>(<a href="../reference/compare_depths.html">compare_depths</a>(m, design = design)), <span class=s>"elevation-area-storage.csv"</span>)</code></pre></div>
+<h2 id="use-whiteboxtools-as-an-alternative-engine">Use WhiteboxTools as an alternative engine</h2>
+<p>Drainage, storage and terrain conditioning can use 'WhiteboxTools', a separate free program.</p>
+<div class="code many"><button class="copy" type="button">Copy</button><pre><code><span class=k>install.packages</span>(<span class=s>"whitebox"</span>)
+whitebox::<span class=k>install_whitebox</span>()
+
+<a href="../reference/stage_storage.html">stage_storage</a>(m, <span class=k>c</span>(<span class=n>105</span>, <span class=n>110</span>), engine = <span class=s>"whitebox"</span>)          <span class=c># independent storage check</span>
+<a href="../reference/dam_catchment.html">dam_catchment</a>(m, engine = <span class=s>"whitebox"</span>, method = <span class=s>"breach"</span>)    <span class=c># breach embankments</span>
+<a href="../reference/impoundment_index.html">impoundment_index</a>(v$dem, dam_length = <span class=n>200</span>)                  <span class=c># index for every cell</span>
+<span class=k>options</span>(damterra.engine = <span class=s>"whitebox"</span>)                       <span class=c># default for the session</span></code></pre></div>
+<h2 id="scope">Scope</h2>
+<p>The reservoir is a level water surface behind the dam axis. Hydrologic routing, seepage, foundation conditions, stability, spillway capacity, dam-breach hazard, cost and permitting are outside the scope of the package. Results support comparison of options and are not an engineering design.</p></article></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div><a class="mark" href="../index.html">damterra</a><p>Version 0.7.0. MIT license, copyright 2026 Elvin Cordero. Results are screening estimates and not engineering designs.</p></div>
+  <div><h2>Documentation</h2><ul><li><a href="../articles/damterra.html">Guide</a></li><li><a href="../reference/index.html">Function reference</a></li><li><a href="../articles/accuracy.html">Verification</a></li><li><a href="../user-guide.html">Guide of the application</a></li></ul></div>
+  <div><h2>Project</h2><ul><li><a href="../index.html#install">Installation</a></li><li><a href="../news.html">Changes by version</a></li><li><a href="https://github.com/el-cordero/damterra">Repository</a></li></ul></div>
+  <div><h2>Support</h2><ul><li><a href="https://github.com/el-cordero/damterra/issues">GitHub issues</a></li><li><a href="https://github.com/el-cordero/damterra/blob/HEAD/CONTRIBUTING.md">Contributing</a></li></ul></div>
+</div></footer>
+<dialog aria-label="Search"><input type="search" id="search" placeholder="Search functions and articles" aria-label="Search functions and articles" autocomplete="off" spellcheck="false"><ul></ul><p hidden>No entry matches.</p></dialog>
+<script src="../assets/search.js"></script><script src="../assets/site.js"></script>
+
+</body></html>

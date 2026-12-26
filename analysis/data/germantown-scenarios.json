@@ -1,0 +1,116 @@
+{
+ "format": "damterra-scenarios",
+ "version": 1,
+ "terrain": {
+  "name": "germantown-ground-10m.tif",
+  "z_unit": "m",
+  "crs": "PROJCRS[\"NAD83 / UTM zone 16N\",\n    BASEGEOGCRS[\"NAD83\",\n        DATUM[\"North American Datum 1983\",\n            ELLIPSOID[\"GRS 1980\",6378137,298.257222101,\n                LENGTHUNIT[\"metre\",1]]],\n        PRIMEM[\"Greenwich\",0,\n            ANGLEUNIT[\"degree\",0.0174532925199433]],\n        ID[\"EPSG\",4269]],\n    CONVERSION[\"UTM zone 16N\",\n        METHOD[\"Transverse Mercator\",\n            ID[\"EPSG\",9807]],\n        PARAMETER[\"Latitude of natural origin\",0,\n            ANGLEUNIT[\"degree\",0.0174532925199433],\n            ID[\"EPSG\",8801]],\n        PARAMETER[\"Longitude of natural origin\",-87,\n            ANGLEUNIT[\"degree\",0.0174532925199433],\n            ID[\"EPSG\",8802]],\n        PARAMETER[\"Scale factor at natural origin\",0.9996,\n            SCALEUNIT[\"unity\",1],\n            ID[\"EPSG\",8805]],\n        PARAMETER[\"False easting\",500000,\n            LENGTHUNIT[\"metre\",1],\n            ID[\"EPSG\",8806]],\n        PARAMETER[\"False northing\",0,\n            LENGTHUNIT[\"metre\",1],\n            ID[\"EPSG\",8807]]],\n    CS[Cartesian,2],\n        AXIS[\"(E)\",east,\n            ORDER[1],\n            LENGTHUNIT[\"metre\",1]],\n        AXIS[\"(N)\",north,\n            ORDER[2],\n            LENGTHUNIT[\"metre\",1]],\n    USAGE[\n        SCOPE[\"Engineering survey, topographic mapping.\"],\n        AREA[\"North America - between 90<c2><b0>W and 84<c2><b0>W - onshore and offshore. Canada - Manitoba; Nunavut; Ontario. United States (USA) - Alabama; Arkansas; Florida; Georgia; Indiana; Illinois; Kentucky; Louisiana; Michigan; Minnesota; Mississippi; Missouri; North Carolina; Ohio; Tennessee; Wisconsin.\"],\n        BBOX[23.97,-90,84,-84]],\n    ID[\"EPSG\",26916]]"
+ },
+ "active": 1,
+ "requirements": [
+  {
+   "label": "Spillway storage",
+   "volume_m3": 130749075
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "Germantown Dam",
+   "colour": "#D2450E",
+   "visible": true,
+   "axis": [
+    [
+     722750.9,
+     4390519.0
+    ],
+    [
+     722753.5,
+     4390524.4
+    ],
+    [
+     722915.5,
+     4390856.2
+    ],
+    [
+     722918.1,
+     4390861.6
+    ]
+   ],
+   "upstream_side": 1,
+   "requirement": 1,
+   "design": {
+    "type": "embankment",
+    "freeboard_m": 4.3,
+    "crest_fixed": false,
+    "dimensions": {
+     "embankment": {
+      "width": 8,
+      "up": 2.9,
+      "down": 2.9,
+      "deep": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Site 1",
+   "colour": "#6A3FA0",
+   "visible": true,
+   "axis": [
+    [
+     720941.725469684,
+     4391756.55678259
+    ],
+    [
+     721238.491557352,
+     4391900.8824186
+    ]
+   ],
+   "upstream_side": 1,
+   "requirement": 1,
+   "design": {
+    "type": "embankment",
+    "freeboard_m": 4.3,
+    "crest_fixed": false,
+    "dimensions": {
+     "embankment": {
+      "width": 8,
+      "up": 2.9,
+      "down": 2.9,
+      "deep": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "Site 5",
+   "colour": "#0E8F62",
+   "visible": true,
+   "axis": [
+    [
+     721205.146350844,
+     4391143.72873908
+    ],
+    [
+     721586.513680438,
+     4391331.30261764
+    ]
+   ],
+   "upstream_side": 1,
+   "requirement": 1,
+   "design": {
+    "type": "embankment",
+    "freeboard_m": 4.3,
+    "crest_fixed": false,
+    "dimensions": {
+     "embankment": {
+      "width": 8,
+      "up": 2.9,
+      "down": 2.9,
+      "deep": 0
+     }
+    }
+   }
+  }
+ ]
+}

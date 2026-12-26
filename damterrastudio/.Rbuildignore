@@ -1,0 +1,11 @@
+^LICENSE\.md$
+^data-raw$
+^\.github$
+^\.gitignore$
+^.*\.Rproj$
+^\.Rproj\.user$
+^cran-comments\.md$
+^.*\.tar\.gz$
+^.*\.Rcheck$
+^doc$
+^Meta$
