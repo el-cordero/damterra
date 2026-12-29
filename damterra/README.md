@@ -1,4 +1,4 @@
-# damterra
+# damterra <img src="man/figures/logo.png" align="right" height="139" alt="damterra logo" />
 
 Terrain-based screening of dams and reservoirs in R.
 
@@ -68,7 +68,6 @@ Results are static, level-pool screening estimates. Hydrologic routing, seepage,
 stability, spillway capacity, dam-breach hazard and permitting are outside the scope of the package.
 Results are not an engineering design.
 
-## Licence
+## License
 
-MIT, copyright Elvin Cordero. The LOCASIN test case in `inst/extdata/locasin` is copyright its author under
-the BSD 3-Clause License. The Archivo typeface is licensed under the SIL Open Font License 1.1.
+MIT, copyright Elvin Cordero.

@@ -3,11 +3,7 @@ Title: Terrain-Based Screening of Dams and Reservoirs
 Version: 0.7.0
 Authors@R: c(
     person("Elvin", "Cordero", , "elvin.cordero@seamountgeo.com",
-           role = c("aut", "cre", "cph")),
-    person("Sonja", "Teschemacher", role = c("ctb", "cph"),
-           comment = "LOCASIN test case in inst/extdata/locasin"),
-    person("The Archivo Project Authors", role = "cph",
-           comment = "Archivo typeface in inst/report and vignettes (SIL OFL 1.1)")
+           role = c("aut", "cre", "cph"))
   )
 Description: Screening-level analysis of dam and reservoir sites from a digital
     elevation model. Delineates the connected reservoir behind a proposed dam
@@ -23,6 +19,7 @@ Description: Screening-level analysis of dam and reservoir sites from a digital
     package. Results are static, level-pool
     screening estimates and not engineering designs.
 License: MIT + file LICENSE
+Copyright: file inst/COPYRIGHTS
 URL: https://el-cordero.github.io/damterra/, https://github.com/el-cordero/damterra
 BugReports: https://github.com/el-cordero/damterra/issues
 Encoding: UTF-8

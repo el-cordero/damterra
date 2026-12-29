@@ -1,5 +1,6 @@
 #' damterra: terrain-based screening of dams and reservoirs
 #'
+#' \if{html}{\figure{logo.png}{options: style='float: right' alt='damterra logo' width='120'}}
 #' The usual workflow is [dam_model()] to define a dam axis on an elevation
 #' model, then [stage_storage()] for the elevation-area-storage relation or
 #' [stage_for_volume()] to solve for the water level that stores a required volume.

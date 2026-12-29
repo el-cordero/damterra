@@ -1,0 +1,13 @@
+damterra is copyright (c) 2026 Elvin Cordero, MIT License (file LICENSE).
+
+The following files come from other sources and keep their own license:
+
+inst/extdata/locasin
+    Test data derived from LOCASIN, https://github.com/steschemacher/LOCASIN
+    Copyright (c) 2019, steschemacher. BSD 3-Clause License
+    License text: inst/extdata/locasin/LICENSE
+
+inst/report/archivo.woff2, vignettes/archivo.woff2
+    Font file. Copyright 2020 The Archivo Project Authors,
+    https://github.com/Omnibus-Type/Archivo. SIL Open Font License 1.1
+    License text: inst/report/OFL.txt, vignettes/archivo-OFL.txt

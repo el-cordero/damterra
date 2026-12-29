@@ -46,13 +46,15 @@ studio_ui <- function(units) {
   v0 <- start_values(units)
   volumes <- if (units == "us") c("Acre-feet" = "acre-ft", "Million gallons" = "MG") else
     c("Cubic metres" = "m3", "Megalitres" = "ML")
+  icon <- paste0("damterrastudio-", utils::packageVersion("damterrastudio"), "/icon.svg")
   htmltools::tagList(
     tags$head(tags$title("damterra studio"),
+              tags$link(rel = "icon", type = "image/svg+xml", href = icon),
               tags$meta(name = "viewport", content = "width=device-width, initial-scale=1")),
     fluidPage_plain(
       tags$main(class = "studio",
         tags$header(class = "top",
-          tags$h1(HTML("damterra <span>studio</span>")),
+          tags$h1(tags$img(src = icon, width = 31, height = 36, alt = ""), HTML("damterra <span>studio</span>")),
           uiOutput("terrain_line", class = "terrain-line"),
           tags$div(class = "top-right",
             radioButtons("units", NULL, c("US" = "us", "Metric" = "metric"), units, inline = TRUE),

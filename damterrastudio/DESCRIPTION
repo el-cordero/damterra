@@ -3,9 +3,7 @@ Title: Interactive Screening of Dam and Reservoir Sites
 Version: 0.3.1
 Authors@R: c(
     person("Elvin", "Cordero", , "elvin.cordero@seamountgeo.com",
-           role = c("aut", "cre", "cph")),
-    person("The Archivo Project Authors", role = "cph",
-           comment = "Archivo typeface in inst/www/fonts (SIL OFL 1.1)")
+           role = c("aut", "cre", "cph"))
   )
 Description: A map application for the 'damterra' package that runs locally in a
     web browser. Draw a dam axis on an elevation model and edit its vertices on the
@@ -16,6 +14,7 @@ Description: A map application for the 'damterra' package that runs locally in a
     constraints, quantify uncertainty, and export site reports, GIS layers,
     tables and a reproducible R script. Includes a searchable user guide.
 License: MIT + file LICENSE
+Copyright: file inst/COPYRIGHTS
 URL: https://el-cordero.github.io/damterra/, https://github.com/el-cordero/damterra
 BugReports: https://github.com/el-cordero/damterra/issues
 Encoding: UTF-8

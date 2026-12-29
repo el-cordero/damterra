@@ -1,4 +1,4 @@
-# damterra
+# damterra <img src="damterrastudio/man/figures/logo.png" align="right" height="139" alt="damterrastudio logo" /> <img src="damterra/man/figures/logo.png" align="right" height="139" alt="damterra logo" />
 
 Terrain-based screening of dams and reservoirs in R.
 
@@ -74,5 +74,4 @@ Questions, error reports and suggestions are welcome as [issues](https://github.
 
 ## License
 
-MIT, copyright Elvin Cordero. See [LICENSE](LICENSE). The LOCASIN test case and the Archivo typeface have their own
-notices inside the packages.
+MIT, copyright Elvin Cordero. See [LICENSE](LICENSE).

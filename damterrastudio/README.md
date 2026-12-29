@@ -1,4 +1,4 @@
-# damterrastudio
+# damterrastudio <img src="man/figures/logo.png" align="right" height="139" alt="damterrastudio logo" />
 
 Interactive screening of dam and reservoir sites, in a web browser and on your own computer.
 
@@ -62,7 +62,6 @@ switched on, its provider receives requests for the area in view.
 Results are level-pool screening estimates. Hydrologic routing, spillways, seepage, stability and permitting
 are outside the scope of the application. Results are not an engineering design.
 
-## Licence
+## License
 
-MIT, copyright Elvin Cordero. The Archivo typeface is licensed under the SIL Open Font License 1.1
-(`inst/www/fonts/OFL.txt`).
+MIT, copyright Elvin Cordero.

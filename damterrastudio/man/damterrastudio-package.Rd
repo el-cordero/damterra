@@ -6,6 +6,7 @@
 \alias{damterrastudio-package}
 \title{damterrastudio: interactive screening of dam and reservoir sites}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='damterrastudio logo' width='120'}}
 Start the application with \code{\link[=launch_studio]{launch_studio()}}. All calculations are done by the
 'damterra' package, so everything in the application can also be scripted.
 }
@@ -20,11 +21,6 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Elvin Cordero \email{elvin.cordero@seamountgeo.com} [copyright holder]
-
-Other contributors:
-\itemize{
-  \item The Archivo Project Authors (Archivo typeface in inst/www/fonts (SIL OFL 1.1)) [copyright holder]
-}
 
 }
 \keyword{internal}

@@ -1,5 +1,6 @@
 #' damterrastudio: interactive screening of dam and reservoir sites
 #'
+#' \if{html}{\figure{logo.png}{options: style='float: right' alt='damterrastudio logo' width='120'}}
 #' Start the application with [launch_studio()]. All calculations are done by the
 #' 'damterra' package, so everything in the application can also be scripted.
 #'

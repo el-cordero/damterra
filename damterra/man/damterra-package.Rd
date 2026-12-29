@@ -6,6 +6,7 @@
 \alias{damterra-package}
 \title{damterra: terrain-based screening of dams and reservoirs}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='damterra logo' width='120'}}
 The usual workflow is \code{\link[=dam_model]{dam_model()}} to define a dam axis on an elevation
 model, then \code{\link[=stage_storage]{stage_storage()}} for the elevation-area-storage relation or
 \code{\link[=stage_for_volume]{stage_for_volume()}} to solve for the water level that stores a required volume.
@@ -46,12 +47,6 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Elvin Cordero \email{elvin.cordero@seamountgeo.com} [copyright holder]
-
-Other contributors:
-\itemize{
-  \item Sonja Teschemacher (LOCASIN test case in inst/extdata/locasin) [contributor, copyright holder]
-  \item The Archivo Project Authors (Archivo typeface in inst/report and vignettes (SIL OFL 1.1)) [copyright holder]
-}
 
 }
 \keyword{internal}

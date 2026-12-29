@@ -33,7 +33,7 @@ pre a { color: var(--water); text-decoration: none; } pre a:hover { text-decorat
 .top { position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 6px; height: 64px; }
 .mark { display: flex; align-items: center; gap: 11px; font-size: 21px; font-weight: 700; font-stretch: 105%; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; margin-right: auto; }
-.mark svg { width: 34px; height: 22px; flex: none; }
+.mark img { width: 35px; height: 40px; flex: none; }
 .top nav { display: flex; gap: 2px; } .top nav a { color: var(--ink); text-decoration: none; font-size: 15.5px; padding: 10px 13px; border-radius: 4px; }
 .top nav a:hover { background: var(--field); } .top nav a[aria-current] { font-weight: 640; box-shadow: inset 0 -3px var(--water); border-radius: 0; }
 .find { display: flex; align-items: center; gap: 9px; height: 40px; border: 1px solid var(--line); background: var(--bg); border-radius: 5px; padding: 0 11px; margin-left: 8px; color: var(--quiet); font-size: 15px; cursor: pointer; }

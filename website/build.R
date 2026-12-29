@@ -92,7 +92,7 @@ to_html <- function(md) {
 # ---- Pages ----
 template <- read("website/src/page.html")
 # GitHub Pages shows 404.html at the address that was not found, so its links start from the front page.
-base <- "<script>if(location.protocol!==\"file:\")document.write('<base href=\"/'+(location.hostname.endsWith(\".github.io\")?location.pathname.split(\"/\")[1]+\"/\":\"\")+'\">')</script>"
+base <- "<script>if(/^\\/[^\\/]+\\/docs\\//.test(location.pathname))location.replace(location.pathname.replace(\"/docs/\",\"/\")+location.hash);if(location.protocol!==\"file:\")document.write('<base href=\"/'+(location.hostname.endsWith(\".github.io\")?location.pathname.split(\"/\")[1]+\"/\":\"\")+'\">')</script>"
 search <- list()
 page <- function(file, title, description, body, on = "", styles = "", scripts = "") {
   root <- if (grepl("/", file, fixed = TRUE)) "../" else ""
@@ -157,6 +157,7 @@ reference <- function(n) {
   f <- tempfile()
   tools::Rd2HTML(db[[paste0(n, ".Rd")]], f, package = "damterra", Links = other_links, dynamic = FALSE, stages = c("build", "install", "render"))
   x <- sub("(?s)<hr ?/?><div style=\"text-align: center;\">.*$", "", read(f), perl = TRUE)
+  x <- gsub("src=\"../help/figures/logo.png\" style='float: right'", "src=\"figures/logo.png\" style=\"float:right;width:128px;margin:0 0 16px 28px\"", x, fixed = TRUE)
   part <- strsplit(x, "<h3>", fixed = TRUE)[[1]][-1]
   name <- sub("(?s)</h3>.*$", "", part, perl = TRUE)
   part <- sub("(?s)^.*?</h3>", "", part, perl = TRUE)
@@ -208,6 +209,7 @@ unlink(list.files(c("docs/reference/figures", "docs/articles/figures"), full.nam
 article("damterra", "guide", "Guide to a complete screening analysis of a dam site with the R package damterra.")
 article("accuracy", "accuracy", "Verification of the R package damterra against exact solutions, published results and an independent program.")
 for (n in unlist(groups)) reference(n)
+file.copy("damterra/man/figures/logo.png", "docs/reference/figures/logo.png", overwrite = TRUE)
 page("reference/index.html", "Function reference | damterra", "All functions of the R package damterra by task.", on = "reference",
      paste0("<div class=\"wrap doc\">", reference_menu(""), "<article class=\"text\"><h1>Function reference</h1><p class=\"lead\">Functions of damterra ", version, " by task</p>",
             paste(vapply(names(groups), function(g) paste0("<h2>", g, "</h2><div class=\"list\">", paste0("<a href=\"", groups[[g]], ".html\"><code>", vapply(groups[[g]], function(x) paste(label(x), collapse = ", "), ""), "</code><span>",

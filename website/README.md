@@ -9,6 +9,8 @@ The site in `docs` is built from this folder and from the help pages, vignettes 
    branch `main` and the folder `/docs`.
 3. The site appears at https://el-cordero.github.io/damterra/ after a few minutes.
 
+With the folder `/ (root)`, `index.html` in the main folder of the repository leads visitors to `docs/index.html`.
+
 The addresses of the repository and of the site are set at the top of `build.R`.
 
 ## Build again after changes
@@ -35,4 +37,5 @@ calculation in either place.
 | `build.R`, `terrain.R` | Build of all pages, and of the terrain file for the demonstration |
 | `src/` | Page template, front page, styles and scripts |
 | `images/` | Icon, picture of the application and preview pictures |
+| `logo/` | Logos of both packages, and the script that draws them and the icons |
 | `check-demo.R`, `check-demo.js` | Comparison of the demonstration with the package |
